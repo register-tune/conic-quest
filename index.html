@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conic Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE classroom game: bright and confident, readable on a lab screen and a projector
+   IDEA a printed mission board on graph paper, set inside a cobalt game cabinet
+   PICTURE the live coordinate board on a themed scene (field, city, sky, space, sea): star targets, obstacles drawn as trees, houses, ponds, birds, planets and rocks, seedlings, the fired conic sweeping across
+   COLOUR cobalt housing, white graph paper, signal-yellow targets, one fixed colour per conic type
+   TYPE Kanit for titles and buttons, IBM Plex Sans Thai for text, JetBrains Mono for equations
+   LAYOUT laptop: missions | board | mission + fire panel, shot log below; phone: title, missions row, board, panel */
+:root{color-scheme:light dark;--bg:light-dark(#1b39c9,#0a1036);--panel:light-dark(#fff,#131b4d);--ink:light-dark(#10153a,#eef0ff);--muted:light-dark(#4b5277,#b3bbe6);--line:light-dark(#d7dcf3,#2b366f);--soft:light-dark(#f0f2ff,#1a2360);--board:light-dark(#fff,#0e1542);--grid:light-dark(#e1e8ff,#1d2862);--axis:light-dark(#56618f,#8e99d8);--rock:light-dark(#3b4057,#8f98c2);--rockhi:light-dark(#8a91b0,#dfe3f7);--seed:light-dark(#1f9d4a,#4fd27c);--sun:#ffd23f;--star:light-dark(#c99700,#ffd23f);--ok:light-dark(#138a3e,#4fd27c);--bad:light-dark(#cc2b2b,#ff8080);--c-line:light-dark(#ec560a,#ff8a4a);--c-circle:light-dark(#1f5fe0,#7eacff);--c-parabola:light-dark(#cf1667,#ff6fae);--c-ellipse:light-dark(#7433e8,#bb92ff);--c-hyperbola:light-dark(#08877a,#3fd8c6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,.tag{font-family:Kanit,'IBM Plex Sans Thai',sans-serif}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px max(2vw,16px) 14px;max-width:1520px;margin:auto;color:#fff}
+.top h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:600}
+.top p{margin:2px 0 0;color:#dfe5ff}
+.team{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.team label{font-weight:600}
+.team input{width:190px;font:16px 'IBM Plex Sans Thai',sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid #fff;background:#fff;color:#10153a}
+.total{display:flex;align-items:baseline;gap:6px;font-family:Kanit,sans-serif;font-size:30px;color:var(--sun);white-space:nowrap}
+.total small{font-size:14px;color:#dfe5ff;font-family:'IBM Plex Sans Thai',sans-serif}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 350px;gap:16px;align-items:start;padding:0 max(2vw,16px) 20px;max-width:1520px;margin:auto}
+.box{background:var(--panel);border-radius:16px;padding:16px}
+#mlist{display:grid;gap:6px;padding:12px}
+#mlist h2{margin:2px 6px 4px;font-size:18px}.msec{display:grid;gap:6px}.msec+.msec{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.msec h3{margin:2px 6px 0;font-size:16px}.msec h3 small{display:block;font:400 12.5px 'IBM Plex Sans Thai',sans-serif;color:var(--muted)}.msec.prac{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:8px 4px 6px}.msec.prac+.msec{border-top:0;margin-top:6px}
+.m{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:2px solid transparent;background:none;color:var(--ink);cursor:pointer;min-height:44px}
+.m:hover{background:var(--soft)}
+.m.on{border-color:var(--c);background:var(--soft)}.m.lock{opacity:.55;cursor:not-allowed}.m.lock em{font-style:normal;letter-spacing:0}.unl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:2px 6px 4px;padding:8px;border:1px dashed var(--line);border-radius:10px}.unl label{grid-column:1/-1;font-size:14px;font-weight:600}.unl input{min-width:0;width:100%;font-size:18px;letter-spacing:.3em;padding:6px 8px;min-height:40px}.umsg{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--bad,#c0392b)}.umsg:empty{display:none}
+.m i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.m b{display:block;font-weight:500;font-size:15px;line-height:1.3}
+.m small{display:block;font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;color:var(--muted)}
+.m em{font-style:normal;color:var(--star);font-size:15px;white-space:nowrap}
+.fig{position:relative;aspect-ratio:10/7;border-radius:16px;overflow:hidden;background:var(--board);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 70%,transparent)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;color:#fff;font-size:15px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:22px;height:4px;border-radius:2px;background:var(--c)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.tag.ty{color:var(--c);font-weight:600}
+#mcard h2{margin:8px 0 4px;font-size:26px;line-height:1.15;font-weight:600}
+#mcard p{margin:6px 0}
+.cond{margin:8px 0;padding-left:20px;font-size:15px}
+.real{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
+form{display:grid;gap:8px;margin-top:14px}
+form label{font-weight:600;font-size:15px}
+select,#eq{width:100%;font-size:16px;min-height:46px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--board);color:var(--ink)}
+#eq{font-family:'JetBrains Mono',ui-monospace,monospace}
+select:focus-visible,#eq:focus-visible,.team input:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+.eqrow{display:flex;gap:8px}
+.kbtn{flex:none;min-height:46px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-size:14px;cursor:pointer}
+.pv{min-height:38px;padding:4px 12px;border-radius:10px;background:var(--soft);font:21px/1.5 'Cambria Math','STIX Two Math','Times New Roman',serif;overflow-wrap:anywhere}
+.pv sup{font-size:.68em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:1em;margin:0 .12em}
+.fr>span{padding:0 .2em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.pv .fr{font-size:.82em}
+.ph{color:var(--muted)}
+.pv.empty{font:14px/2 'IBM Plex Sans Thai',sans-serif;color:var(--muted)}
+.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.kp[hidden]{display:none}
+.kp button{min-height:46px;padding:0 2px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);font:500 19px 'JetBrains Mono',ui-monospace,monospace;box-shadow:0 2px 0 var(--line);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kp button:active{transform:translateY(2px);box-shadow:none}
+.kp button:focus-visible{outline:3px solid var(--sun)}
+.kp .op{background:color-mix(in srgb,var(--c-circle) 16%,var(--soft))}
+.kp .sq{background:color-mix(in srgb,var(--sun) 40%,var(--soft))}
+.kp .tp{background:color-mix(in srgb,var(--sun) 40%,var(--soft));font:500 14px Kanit,sans-serif;letter-spacing:-.02em}
+@media(max-width:420px){.kp .tp{font-size:13px}}
+.kp .del{background:color-mix(in srgb,var(--bad) 16%,var(--soft))}
+.kp .wide{grid-column:span 2;font:500 16px Kanit,sans-serif}
+.hint code{font-family:'JetBrains Mono',monospace;font-size:13px}
+.fire{display:flex;align-items:center;gap:14px;margin-top:4px}
+#fire{flex:1;min-height:52px;font-size:22px;font-weight:600;border:0;border-radius:12px;background:var(--sun);color:#221a00;box-shadow:0 4px 0 #b58c00;cursor:pointer}
+#fire:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c00}
+#fire:disabled{opacity:.45;cursor:not-allowed}
+#fire:focus-visible,.btn:focus-visible,.m:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#ammo{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#ammo span{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+#ammo span.full{background:var(--sun);border-color:#b58c00}
+#ammo small{margin-left:4px;color:var(--muted);font-size:13px}
+.result{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);border:2px solid transparent;font-size:15px}
+.result.ok{border-color:var(--ok)}
+.result.bad{border-color:var(--bad)}
+.result p{margin:4px 0}
+.result ul{margin:4px 0;padding-left:20px}
+.rt{font-family:Kanit,sans-serif;font-size:18px}
+.ok .rt{color:var(--ok)}
+.bad .rt{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.logband{max-width:1520px;margin:auto;padding:0 max(2vw,16px) 28px}
+.loghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.loghead h2{margin:0;font-size:22px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.eq{font-family:'JetBrains Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.okc{color:var(--ok)}
+td.badc{color:var(--bad)}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+#repbox{width:100%;min-height:160px;margin-top:10px;font:14px 'JetBrains Mono',monospace;border-radius:10px;border:2px solid var(--line);background:var(--board);color:var(--ink);padding:10px}
+@media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr) 330px}#mlist{grid-column:1/-1;display:flex;overflow-x:auto;gap:8px}#mlist h2{display:none}.msec{display:contents}.msec+.msec{border:0;padding:0;margin:0}.msec h3{flex:none;width:120px;align-self:center;margin:0 4px}.msec.prac{display:contents}.unl{flex:none;width:260px;margin:0 4px;align-self:center}.req{flex:none;width:150px;align-self:center;margin:0 4px;line-height:1.4}.m{flex:none;width:200px;background:var(--soft)}}
+@media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none}}
+/* lesson-stage tabs */
+.steps{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;max-width:1520px;margin:0 auto 16px;padding:0 max(2vw,16px)}
+.steps [role=tablist]{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:thin}
+.st{flex:1 0 150px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;min-height:56px;padding:6px 14px;border-radius:12px;border:2px solid color-mix(in srgb,#fff 35%,transparent);background:color-mix(in srgb,#fff 10%,transparent);color:#fff;cursor:pointer}
+.st b{grid-row:span 2;font:600 26px/1 Kanit,sans-serif;color:var(--sun)}
+.st span{font:500 16px/1.2 Kanit,sans-serif}
+.st small{font-size:13px;color:#dfe5ff}
+.st[aria-selected=true]{background:var(--sun);border-color:var(--sun);color:#221a00}
+.st[aria-selected=true] b,.st[aria-selected=true] small{color:#221a00}
+.st:focus-visible,
+
+
+
+
+.tab[hidden]{display:none!important}
+.page{max-width:1200px;margin:auto;padding:0 max(2vw,16px) 28px;display:grid;gap:16px}
+.page h2{margin:6px 0 6px;font-size:clamp(22px,2.4vw,30px);line-height:1.2;font-weight:600}
+.page h3{margin:0 0 6px;font:600 20px Kanit,sans-serif}
+.page p,.page li{font-size:17px}
+.page ol,.page ul{margin:6px 0;padding-left:24px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.flow span{padding:8px 14px;border-radius:10px;background:var(--soft);font:500 17px Kanit,sans-serif}
+.flow i{font-style:normal;color:var(--muted);font-size:20px}
+.flow .hl{background:var(--sun);color:#221a00}
+.big{display:grid;gap:10px;margin:10px 0}
+.qeq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.qeq b{font:600 22px Kanit,sans-serif;color:var(--muted)}
+.qeq .m2{font:26px/1.5 'Cambria Math','STIX Two Math','Times New Roman',serif}
+.qeq .ans{margin-left:auto;font:600 18px Kanit,sans-serif;color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:6px 14px;border-radius:99px;font:500 17px Kanit,sans-serif;color:#fff;background:var(--c)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.roles div{padding:10px 12px;border-radius:12px;background:var(--soft)}
+.roles b{display:block;font:600 18px Kanit,sans-serif}
+.roles span{font-size:15px;color:var(--muted)}
+.goal{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.goal label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.goal input,.goal select{min-height:46px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:18px 'IBM Plex Sans Thai',sans-serif}
+.goal input{width:110px}
+.go{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--sun);color:#221a00;font:600 18px Kanit,sans-serif;box-shadow:0 3px 0 #b58c00;cursor:pointer}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.rl div{padding:12px 14px;border-radius:12px;background:var(--soft);border-left:6px solid var(--c)}
+.rl b{font:600 18px Kanit,sans-serif}
+.rl p{margin:4px 0 0;font-size:15px!important}
+.req{font-size:14px;margin:0 6px 4px;color:var(--muted)}
+.req b{color:var(--ink)}
+.rq{font:500 11px Kanit,sans-serif;padding:0 6px;border-radius:99px;background:var(--sun);color:#221a00;margin-left:4px;vertical-align:1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.stats div{padding:10px 14px;border-radius:12px;background:var(--soft)}
+.stats b{display:block;font:600 28px Kanit,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted)}
+.todo li{margin:4px 0}
+@media(max-width:780px){.st{flex-basis:120px;padding:6px 10px}.st span{font-size:14px}}
+@media(max-width:600px){.steps{flex-direction:column}.st{flex:0 0 auto;min-height:46px;padding:4px 12px;grid-template-columns:auto auto}.st small{display:none}.st b{grid-row:auto;font-size:20px}}
+
+.defs-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.defs-head h3{margin:0 auto 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--c,var(--line));background:var(--panel);color:var(--ink);font:500 16px Kanit,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--panel)}
+.defs-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:12px;align-items:start}
+@media (max-width:760px){.defs-body{grid-template-columns:1fr}}
+#dsvg{display:block;width:100%;height:auto;background:var(--board);border:1px solid var(--line);border-radius:12px}
+#dsvg .dl{font:500 17px Kanit,sans-serif;paint-order:stroke;stroke:var(--board);stroke-width:4px}
+.dname{font:600 22px Kanit,sans-serif;margin:0 0 6px}
+#dtext{font-size:17px;line-height:1.75;margin:0}
+.dval{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font:500 19px Kanit,sans-serif;font-variant-numeric:tabular-nums;line-height:1.6;min-height:5.2em}
+.deq{margin:8px 0 0;color:var(--muted);font-size:14px}
+.dbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tag5e{max-width:1280px;margin:12px auto 0;padding:0 16px;font-size:16px;line-height:1.6}.tag5e b{margin-right:6px}
+.std p{font-variant-numeric:tabular-nums}.eqm{font:1.15em/1.5 'Cambria Math','STIX Two Math','Times New Roman',serif;white-space:nowrap}.std .eqm{font-size:22px}.std>div>.eqm{display:block;margin-top:8px}.std .fr{vertical-align:middle;line-height:1.2}.std .fr>span:first-child{border-bottom-width:1.5px}.std p.sub{margin:0 0 4px;font-size:13.5px!important;color:var(--muted)}.eqm sup{font-size:.7em;line-height:0}
+
+/* touch devices: iPad, tablets, phones */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,input,a,canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+@media(hover:none){.m:hover{background:none}.m.on:hover{background:var(--soft)}.btn:hover{border-color:var(--line)}}
+@media(pointer:coarse){.kp button{min-height:52px;font-size:20px}.seg button{min-height:44px}.btn{min-height:46px}select,#eq{min-height:50px}}
+.fig{width:100%;max-width:calc((100vh - 24px)*10/7);max-width:calc((100svh - 24px)*10/7);margin-inline:auto;scroll-margin-top:8px}
+.flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:8px 16px;border-radius:12px;border:0;font:600 17px/1.35 Kanit,sans-serif;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer;text-align:center;z-index:2}
+.flash.ok{background:var(--ok)}.flash.bad{background:var(--bad)}
+.flash small{display:block;font:400 12.5px/1.4 'IBM Plex Sans Thai',sans-serif;opacity:.92}
+.flash[hidden]{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.tag5e{font-size:15px}}
+@media(min-width:901px){.wrap>section{position:sticky;top:8px;z-index:1}}
+@media(min-width:601px) and (max-width:900px){
+ .wrap>aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:20px;align-items:start;grid-template-areas:"card form" "res form" "act form" "note form"}
+ #mcard{grid-area:card}.wrap>aside>form{grid-area:form;margin-top:0}#result{grid-area:res}.wrap>aside>.actions{grid-area:act}.wrap>aside>.note{grid-area:note}}
+@media(max-width:600px){.top{padding-top:max(14px,env(safe-area-inset-top))}.page p,.page li{font-size:16px}.flash{font-size:15px;top:6px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Conic Quest</h1><p>ภารกิจภาคตัดกรวย เรขาคณิตวิเคราะห์ ม.4</p></div>
+  <div class="team"><label for="team">ทีม</label><input id="team" maxlength="24" placeholder="ชื่อทีม" autocomplete="off"><div class="total"><span id="total">0</span>★<small>ดาวรวม</small></div></div>
+</header>
+<nav class="steps" aria-label="ขั้นตอนการเรียนรู้ 5E"><div role="tablist" aria-label="ขั้นตอนการเรียนรู้ 5E"><button class="st" role="tab" id="tb1" data-t="1" aria-controls="t1" aria-selected="false" tabindex="-1" type="button"><b>1</b><span>สร้างความสนใจ</span><small>Engage</small></button><button class="st" role="tab" id="tb2" data-t="2" aria-controls="t2" aria-selected="false" tabindex="-1" type="button"><b>2</b><span>สำรวจและค้นหา</span><small>Explore</small></button><button class="st" role="tab" id="tb3" data-t="3" aria-controls="t3" aria-selected="false" tabindex="-1" type="button"><b>3</b><span>อธิบายและลงข้อสรุป</span><small>Explain</small></button><button class="st" role="tab" id="tb4" data-t="4" aria-controls="t4" aria-selected="false" tabindex="-1" type="button"><b>4</b><span>ขยายความรู้</span><small>Elaborate</small></button><button class="st" role="tab" id="tb5" data-t="5" aria-controls="t5" aria-selected="false" tabindex="-1" type="button"><b>5</b><span>ประเมินผล</span><small>Evaluate</small></button></div></nav><section id="t1" class="tab page" role="tabpanel" aria-labelledby="tb1" hidden>
+ <div class="box"><span class="tag">ขั้นที่ 1 สร้างความสนใจ (Engage)</span>
+  <h2>ภารกิจวันนี้: สร้างกราฟภาคตัดกรวยให้ผ่านจุดเป้าหมายในสถานการณ์จริง</h2>
+  <p>แต่ละทีมได้รับภารกิจจากชีวิตจริง เช่น เดินสายไฟ ตั้งเสาสัญญาณ วิถีลูกบาสเกตบอล ต้องเขียนสมการให้กราฟผ่านจุดเป้าหมาย ★ ทุกจุดโดยไม่ชนสิ่งกีดขวาง</p>
+  <h3>วงจร 4 ขั้นของทุกภารกิจ</h3>
+  <div class="flow"><span>1. วางแผน วิเคราะห์เงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟ</span><i>→</i><span>2. เขียนสมการลงใบภารกิจ</span><i>→</i><span>3. พิมพ์และสร้างกราฟ</span><i>→</i><span>4. อ่านผลวิเคราะห์ แล้วปรับแก้</span><i>↺</i></div>
+ </div>
+ <div class="box" id="defs">
+  <div class="defs-head"><h3>ทบทวนนิยามภาคตัดกรวย</h3>
+   <div class="seg" role="group" aria-label="เลือกภาคตัดกรวย"><button type="button" data-k="circle" style="--c:var(--c-circle)">วงกลม</button><button type="button" data-k="parabola" style="--c:var(--c-parabola)">พาราโบลา</button><button type="button" data-k="ellipse" style="--c:var(--c-ellipse)">วงรี</button><button type="button" data-k="hyperbola" style="--c:var(--c-hyperbola)">ไฮเพอร์โบลา</button></div>
+   <div class="seg" role="group" aria-label="เลือกสิ่งที่แสดง"><button type="button" data-m="def">นิยาม</button><button type="button" data-m="ref">สมบัติการสะท้อน</button></div>
+  </div>
+  <div class="defs-body">
+   <svg id="dsvg" viewBox="0 0 800 460" role="img" aria-label="ภาพเคลื่อนไหวนิยามภาคตัดกรวย"></svg>
+   <div><p class="dname" id="dname"></p><p id="dtext"></p><p class="dval" id="dval"></p><p class="deq" id="deq"></p>
+    <div class="dbtns"><button class="btn" type="button" id="dplay">หยุดชั่วคราว</button><button class="btn" type="button" id="dagain">เล่นใหม่</button></div>
+    <p class="note">สังเกตจุด P ที่เคลื่อนที่ ระยะทางใดเปลี่ยน และค่าใดคงตัวเสมอ</p></div>
+  </div>
+ </div>
+
+ <div class="box"><h3>ตรวจสอบความพร้อม: สมการนี้เป็นภาคตัดกรวยชนิดใด</h3>
+  <p>ชูนิ้วตอบพร้อมกันทีละข้อ</p>
+  <div class="chips"><span style="--c:var(--c-circle)">1 วงกลม</span><span style="--c:var(--c-parabola)">2 พาราโบลา</span><span style="--c:var(--c-ellipse)">3 วงรี</span><span style="--c:var(--c-hyperbola)">4 ไฮเพอร์โบลา</span></div>
+  <div class="big">
+   <div class="qeq"><b>ข้อ 1</b><span class="m2"><span class="fr"><span><i>x</i><sup>2</sup></span><span>25</span></span> + <span class="fr"><span><i>y</i><sup>2</sup></span><span>9</span></span> = 1</span><span class="ans" hidden>3 วงรี (พจน์กำลังสองบวกกัน ตัวส่วนไม่เท่ากัน)</span></div>
+   <div class="qeq"><b>ข้อ 2</b><span class="m2">(<i>x</i> + 1)<sup>2</sup> = −6(<i>y</i> − 2)</span><span class="ans" hidden>2 พาราโบลา (มีตัวแปรยกกำลังสองเพียงตัวเดียว)</span></div>
+   <div class="qeq"><b>ข้อ 3</b><span class="m2"><span class="fr"><span><i>y</i><sup>2</sup></span><span>4</span></span> − <span class="fr"><span><i>x</i><sup>2</sup></span><span>16</span></span> = 1</span><span class="ans" hidden>4 ไฮเพอร์โบลา (พจน์กำลังสองมีเครื่องหมายต่างกัน)</span></div>
+  </div>
+  <button class="btn" type="button" id="showans">แสดงเฉลย</button>
+  <p class="note">ครูจดชื่อนักเรียนที่ตอบผิดตั้งแต่ 2 ข้อ แล้วจัดให้อยู่คู่กับนักคำนวณที่พร้อมกว่า</p>
+ </div>
+ <div class="cols">
+  <div class="box"><h3>กติกา</h3><ol>
+   <li>ทุกภารกิจมีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว</li>
+   <li>โจทย์ภารกิจบังคับและภารกิจท้าทายไม่บอกชนิดของกราฟ ทีมต้องวิเคราะห์จากเงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟก่อนสร้างกราฟทุกครั้ง</li>
+   <li>เขียนสมการลงใบภารกิจก่อนกดสร้างกราฟทุกครั้ง</li>
+   <li>หมุนบทบาทผู้สร้างกราฟ ทุกคนต้องได้สร้างกราฟอย่างน้อย 1 ครั้ง</li></ol></div>
+  <div class="box"><h3>ข้อตกลงของห้อง</h3><ul>
+   <li>การสร้างกราฟไม่สำเร็จไม่ใช่ความล้มเหลว แต่เป็นข้อมูลสำหรับแก้ไข</li>
+   <li>เมื่อเพื่อนทำไม่สำเร็จ ใช้คำพูดเชิงบวก เช่น "ลองดูผลวิเคราะห์กัน"</li>
+   <li>ช่วยเพื่อนด้วยคำถาม ไม่บอกคำตอบ</li></ul></div>
+  <div class="box"><h3>ดูครูสาธิตก่อน</h3><p>ครูจะสาธิตภารกิจเส้นตรงสุ่มให้ดู พร้อมคิดออกเสียง สังเกตว่าเมื่อครูสร้างกราฟไม่สำเร็จ ครูใช้ผลวิเคราะห์แก้ตรงไหน</p>
+   <button class="go" type="button" data-go="demo">เปิดภารกิจสาธิต</button></div>
+ </div>
+ <div class="box"><h3>บทบาทในทีม (หมุนเวียนทุกภารกิจ)</h3><div class="roles">
+  <div><b>หัวหน้าทีม</b><span>อ่านโจทย์ นำวางแผน</span></div><div><b>นักคำนวณ</b><span>หาค่าในสมการ</span></div>
+  <div><b>ผู้สร้างกราฟ</b><span>พิมพ์สมการและกดสร้างกราฟ</span></div><div><b>ผู้ตรวจสอบ</b><span>ตรวจสอบเงื่อนไขภารกิจก่อนสร้างกราฟ</span></div>
+  <div><b>ผู้บันทึก</b><span>เขียนใบภารกิจ</span></div></div></div>
+ <div class="cols">
+  <div class="box"><h3>จับคู่บัตรสมการ</h3><p>จับคู่บัตรสมการ 5 ใบกับบัตรลักษณะสำคัญ แล้ววางไว้บนโต๊ะตลอดคาบ</p><ul>
+   <li>ถ้าเลื่อนวงกลมไปทางขวา 2 หน่วย สมการเปลี่ยนตรงไหน</li>
+   <li>วงรีกับไฮเพอร์โบลาต่างกันที่เครื่องหมายใด และส่งผลอย่างไร</li></ul></div>
+  <div class="box"><h3>ตั้งเป้าหมายของทีม</h3><p>ภารกิจบังคับ 5 ภารกิจ ได้สูงสุด 15 ดาว ทีมตั้งเป้าหมายไว้กี่ดาว และจะลองภารกิจท้าทายใด</p>
+   <div class="goal"><label for="goal">เป้าหมายดาว (0–15)<input id="goal" type="number" min="0" max="15" inputmode="numeric"></label>
+    <label for="chal">ภารกิจท้าทายที่ตั้งใจทำ<select id="chal"></select></label>
+    <button class="go" type="button" data-go="2">ไปที่แท็บสำรวจและค้นหา</button></div>
+   <p class="note">เป้าหมายจะแสดงในรายงานทีมคู่กับดาวที่ได้จริง</p></div>
+ </div>
+</section><div id="t2" class="tab" role="tabpanel" aria-labelledby="tb2" hidden>
+<p class="tag5e"><b>ขั้นที่ 2 สำรวจและค้นหา (Explore)</b> เริ่มจากโจทย์ฝึกพื้นฐานเพื่อทำความรู้จักวิธีใช้งาน แล้วทำภารกิจบังคับ 5 ภารกิจ โจทย์ไม่บอกชนิดของกราฟ ทีมวิเคราะห์เงื่อนไขของโจทย์เพื่อเลือกชนิดของกราฟเอง สังเกตว่าค่าแต่ละค่าในสมการทำให้กราฟเปลี่ยนอย่างไร แล้วใช้ผลวิเคราะห์ปรับแก้</p>
+<main class="wrap">
+  <nav id="mlist" class="box" aria-label="รายการภารกิจ"></nav>
+  <section>
+    <div class="fig" id="fig"><canvas id="cv" aria-label="กระดานพิกัด"></canvas><button type="button" class="flash" id="flash" hidden tabindex="-1" aria-hidden="true"></button></div>
+    <div class="legend">
+      <span style="--c:var(--c-line)"><i></i>เส้นตรง</span><span style="--c:var(--c-circle)"><i></i>วงกลม</span><span style="--c:var(--c-parabola)"><i></i>พาราโบลา</span><span style="--c:var(--c-ellipse)"><i></i>วงรี</span><span style="--c:var(--c-hyperbola)"><i></i>ไฮเพอร์โบลา</span>
+      <span>★ จุดเป้าหมายที่กราฟต้องผ่าน</span><span>● ต้นกล้าที่ต้องล้อม</span><span id="obleg"></span>
+    </div>
+  </section>
+  <aside class="box">
+    <div id="mcard"></div>
+    <form id="shoot" autocomplete="off">
+      <label for="ctype">1. วางแผน: วิเคราะห์เงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟ</label>
+      <select id="ctype"><option value="">เลือกชนิดของกราฟ</option><option value="line">เส้นตรง</option><option value="circle">วงกลม</option><option value="parabola">พาราโบลา</option><option value="ellipse">วงรี</option><option value="hyperbola">ไฮเพอร์โบลา</option></select>
+      <label for="eq">2. ดำเนินการ: พิมพ์สมการ</label>
+      <div class="eqrow"><input id="eq" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="เช่น (x-1)^2 + (y+1)^2 = 25"><button type="button" class="kbtn" id="kbt" aria-controls="kp">ซ่อนแป้น</button></div>
+      <div id="pv" class="pv empty" aria-live="polite"></div>
+      <div id="kp" class="kp" role="group" aria-label="แป้นพิมพ์สมการ"></div>
+      <p class="hint">แตะแป้นเพื่อพิมพ์ หรือพิมพ์จากแป้นพิมพ์ก็ได้ ใช้ ^ แทนยกกำลัง เขียน 2x แทน 2*x ได้ ตัวอย่าง <code>y = 0.5x - 1</code>, <code>x^2/36 + y^2/16 = 1</code></p>
+      <div class="fire"><button id="fire" type="submit">สร้างกราฟ</button><div id="ammo"></div></div>
+    </form>
+    <div id="result" class="result" aria-live="polite"></div>
+    <div class="actions"><button class="btn" id="retry" type="button">เริ่มภารกิจใหม่</button><button class="btn" id="reroll" type="button">สุ่มโจทย์ใหม่</button></div>
+    <p class="note">ติดขัด? ขอบัตรช่วยเหลือจากครูได้ทีละระดับ และบันทึกการใช้ลงใบภารกิจ</p>
+  </aside>
+</main>
+<section class="logband">
+  <div class="box">
+    <div class="loghead"><h2>บันทึกการสร้างกราฟของทีม</h2><button class="btn" type="button" data-go="5">ดูผลและส่งรายงาน</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ภารกิจ</th><th>วางแผนใช้</th><th>สมการ</th><th>ผล</th></tr></thead><tbody id="logb"></tbody></table></div>
+    <p class="note">บันทึกและดาวเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ส่งงานที่แท็บ "ประเมินผล"</p>
+  </div>
+</section>
+</div><section id="t3" class="tab page" role="tabpanel" aria-labelledby="tb3" hidden>
+ <div class="box"><span class="tag">ขั้นที่ 3 อธิบายและลงข้อสรุป (Explain)</span>
+  <h2>จากโจทย์สู่สมการ</h2>
+  <div class="flow"><span>เงื่อนไขของโจทย์</span><i>→</i><span>ชนิดของกราฟ</span><i>→</i><span>ค่าที่ต้องหา</span><i>→</i><span class="hl">สมการ</span></div>
+  <div class="cols">
+   <div><h3>ทีมที่อธิบาย (2 ทีม) ต้องตอบ</h3><ol>
+    <li>ค่าแต่ละค่าในสมการมาจากข้อมูลใดในโจทย์</li>
+    <li>ครั้งที่ไม่สำเร็จ เกิดจากสาเหตุใด และแก้อย่างไร</li></ol></div>
+   <div><h3>ทีมผู้ฟัง</h3><ul>
+    <li>เขียนบัตรชื่นชม–ถาม: ชื่นชม 1 อย่าง ถาม 1 ข้อ</li>
+    <li>ให้คะแนนการอธิบายที่มาของค่าในสมการ 1–4</li></ul></div>
+  </div></div>
+ <div class="box"><h3>ครูสรุป: สมการรูปมาตรฐาน (จุดศูนย์กลางหรือจุดยอดที่ <span class="eqm">(<i>h</i>, <i>k</i>)</span>)</h3>
+  <div class="rl std">
+   <div style="--c:var(--c-circle)"><b>วงกลม</b><span class="eqm">(<i>x</i> − <i>h</i>)<sup>2</sup> + (<i>y</i> − <i>k</i>)<sup>2</sup> = <i>r</i><sup>2</sup></span><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span> รัศมี <span class="eqm"><i>r</i></span></p></div>
+   <div style="--c:var(--c-parabola)"><b>พาราโบลา</b><span class="eqm">(<i>x</i> − <i>h</i>)<sup>2</sup> = 4<i>c</i>(<i>y</i> − <i>k</i>)</span><p class="sub">แกนสมมาตรขนานแกน Y</p><span class="eqm">(<i>y</i> − <i>k</i>)<sup>2</sup> = 4<i>c</i>(<i>x</i> − <i>h</i>)</span><p class="sub">แกนสมมาตรขนานแกน X</p><p>จุดยอด <span class="eqm">(<i>h</i>, <i>k</i>)</span> และ <span class="eqm">|<i>c</i>|</span> คือระยะจากจุดยอดถึงโฟกัส</p></div>
+   <div style="--c:var(--c-ellipse)"><b>วงรี</b><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> + <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนเอกขนานแกน X</p><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> + <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนเอกขนานแกน Y</p><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span>, <span class="eqm"><i>a</i> &gt; <i>b</i> &gt; 0</span></p><p><span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> − <i>b</i><sup>2</sup></span></p></div>
+   <div style="--c:var(--c-hyperbola)"><b>ไฮเพอร์โบลา</b><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> − <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนตามขวางขนานแกน X</p><span class="eqm"><span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> − <span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนตามขวางขนานแกน Y</p><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span>, <span class="eqm"><i>a</i> &gt; 0</span>, <span class="eqm"><i>b</i> &gt; 0</span></p><p><span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup></span></p></div>
+  </div>
+  <p class="note">ครูชี้ข้อผิดพลาดที่พบบ่อยจาก "กระดานข้อผิดพลาดที่พบบ่อย" เช่น เครื่องหมายของ <span class="eqm"><i>h</i></span> และ <span class="eqm"><i>k</i></span>, ใช้ <span class="eqm"><i>a</i></span> แทน <span class="eqm"><i>a</i><sup>2</sup></span>, สับสน <span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> − <i>b</i><sup>2</sup></span> กับ <span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup></span></p></div>
+</section><section id="t4" class="tab page" role="tabpanel" aria-labelledby="tb4" hidden>
+ <div class="box"><span class="tag">ขั้นที่ 4 ขยายความรู้ (Elaborate)</span>
+  <h2>นำความรู้ไปใช้กับสถานการณ์จริง</h2>
+  <ol>
+   <li>แต่ละทีมทำภารกิจท้าทายที่เลือกไว้ตอนตั้งเป้าหมาย ภารกิจท้าทายใช้ความรู้หลายส่วนร่วมกัน เช่น หาโฟกัสของจานดาวเทียม หรือระบุตำแหน่งเรือจากผลต่างของระยะทาง</li>
+   <li>ครูเปิดภาพ "สมบัติการสะท้อน" ในขั้นที่ 1 ให้ดูอีกครั้ง แล้วถามว่าทำไมจึงติดตั้งตัวรับสัญญาณไว้ที่โฟกัสของจานดาวเทียม</li>
+   <li>ชวนคิด: ในบ้านหรือชุมชนของเรา มีภาคตัดกรวยอยู่ที่ไหนอีกบ้าง ยกตัวอย่างทีมละ 1 อย่าง</li></ol>
+  <div class="actions"><button class="go" type="button" data-go="chal">ไปที่ภารกิจท้าทายของทีม</button><button class="btn" type="button" data-go="ref">เปิดภาพสมบัติการสะท้อน</button></div></div>
+ <div class="box"><h3>ภาคตัดกรวยในชีวิตจริง</h3><div class="rl" id="reallist"></div></div>
+</section><section id="t5" class="tab page" role="tabpanel" aria-labelledby="tb5" hidden>
+ <div class="box"><span class="tag">ขั้นที่ 5 ประเมินผล (Evaluate)</span>
+  <h2>ประเมินผลการเรียนรู้</h2>
+  <h3>สิ่งที่ต้องทำก่อนหมดคาบ</h3><ol class="todo">
+   <li><b>Exit Ticket</b> ทำคนเดียวบนกระดาษ ไม่ใช้เกม</li>
+   <li><b>แบบประเมินตนเอง</b> เทียบดาวที่ได้กับเป้าหมาย และระบายสีความมั่นใจในกราฟแต่ละชนิด</li>
+   <li><b>ผู้บันทึก</b> กด "คัดลอกรายงานทีม" ด้านล่าง แล้วส่งในช่องที่ครูกำหนด</li>
+   <li><b>งานต่อยอด</b> ภารกิจออกแบบเอง ส่งคาบถัดไป และเล่นภารกิจที่ยังไม่ได้ 3 ดาวต่อที่บ้าน</li></ol></div>
+ <div class="box">
+  <div class="loghead"><h2 style="margin:0">ผลของทีม</h2><div class="actions" style="margin:0"><button class="btn" id="copy" type="button">คัดลอกรายงานทีม</button><button class="btn" id="wipe" type="button">ล้างข้อมูลทั้งหมด</button></div></div>
+  <div class="stats" id="stats"></div>
+  <textarea id="repbox" hidden readonly aria-label="รายงานทีม"></textarea>
+  <p class="note">สถิติไม่รวมภารกิจฝึกพื้นฐาน ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น ครูควรกด "ล้างข้อมูลทั้งหมด" ก่อนเริ่มคาบ</p>
+ </div>
+</section>
+<div id="pal" hidden><span data-k="board" style="color:var(--board)"></span><span data-k="grid" style="color:var(--grid)"></span><span data-k="axis" style="color:var(--axis)"></span><span data-k="ink" style="color:var(--ink)"></span><span data-k="rock" style="color:var(--rock)"></span><span data-k="rockhi" style="color:var(--rockhi)"></span><span data-k="seed" style="color:var(--seed)"></span><span data-k="ok" style="color:var(--ok)"></span><span data-k="bad" style="color:var(--bad)"></span><span data-k="sun" style="color:var(--sun)"></span><span data-k="line" style="color:var(--c-line)"></span><span data-k="circle" style="color:var(--c-circle)"></span><span data-k="parabola" style="color:var(--c-parabola)"></span><span data-k="ellipse" style="color:var(--c-ellipse)"></span><span data-k="hyperbola" style="color:var(--c-hyperbola)"></span></div>
+<script>
+{
+const XMIN=-10,XMAX=10,YMIN=-7,YMAX=7,TOL=0.2,AMMO=3,KEY='conic-battle-v1';
+const TN={line:'เส้นตรง',circle:'วงกลม',parabola:'พาราโบลา',ellipse:'วงรี',hyperbola:'ไฮเพอร์โบลา'};
+const LV=['ฝึกพื้นฐาน','ง่าย','กลาง','ท้าทาย'];
+const REQ=['l1','c1','p1','e1','h1'],CHAL=['c2','p2','e2','h2'],HID=m=>m.lv>0&&!S.best[m.id],LK=m=>m.lv>0&&!S.unlocked,UH=t=>{let h=5381;for(const ch of t)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h},UNLOCK=t=>UH(t)===2088361518,MI=(m,cls)=>{const s=S.best[m.id]||0,h=HID(m);return `<button class="m${m.id===cur.m.id?' on':''}${LK(m)?' lock':''}${cls||''}" type="button" data-id="${m.id}" style="--c:${h?'var(--muted)':`var(--c-${m.type})`}"><i></i><span><b>${esc(m.name)}</b><small>${LK(m)?'เปิดในคาบเรียน':h?'ระดับ'+LV[m.lv]:m.lv?`${TN[m.type]} (${LV[m.lv]})`:TN[m.type]}</small></span><em aria-label="${s} ดาว">${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></button>`};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{const r=Math.round(v*100)/100;return(Object.is(r,-0)?0:r).toString().replace('-','−')};
+const P=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rich=s=>esc(s).replace(/\{([^{}\/]+)\/([^{}]+)\}/g,(_,a,b)=>frac(a,b));
+const plain=s=>String(s).replace(/\{([^{}]+)\}/g,'$1');
+const nf=v=>{if(Math.abs(v-Math.round(v))<1e-6)return fmt(v);for(let q=2;q<=12;q++){const n=Math.round(Math.abs(v)*q);if(Math.abs(Math.abs(v)-n/q)<1e-6)return(v<0?'−':'')+`{${n}/${q}}`}return fmt(v)};
+const PN=(x,y)=>`(${nf(x)}, ${nf(y)})`;
+const near=(a,b,t=0.15)=>Math.abs(a-b)<=t;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fociAt=(i,A,B)=>!!i.f&&((near(i.f[0][0],A[0])&&near(i.f[0][1],A[1])&&near(i.f[1][0],B[0])&&near(i.f[1][1],B[1]))||(near(i.f[1][0],A[0])&&near(i.f[1][1],A[1])&&near(i.f[0][0],B[0])&&near(i.f[0][1],B[1])));
+
+const OB={rock:['หิน','ก้อน'],tree:['ต้นไม้','ต้น'],house:['บ้าน','หลัง'],pond:['บ่อน้ำ','บ่อ'],bird:['ฝูงนก','ฝูง'],cloud:['เมฆฝน','ก้อน'],cone:['กรวยจราจร','อัน'],planet:['ดาวเคราะห์','ดวง'],asteroid:['อุกกาบาต','ก้อน'],factory:['อาคาร','หลัง'],island:['เกาะ','เกาะ'],reef:['หินโสโครก','จุด']};
+const SC={field:'ทุ่งหญ้า',farm:'ฟาร์ม',city:'ในเมือง',sky:'ท้องฟ้า',space:'อวกาศ',sea:'ทะเล'};
+const SCK={field:['tree','tree','rock','pond'],farm:['tree','house','pond'],city:['house','factory','cone'],sky:['cloud','bird'],space:['planet','asteroid'],sea:['island','reef']};
+const thaiList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(' ')+' และ'+a[a.length-1];
+const obKinds=m=>[...new Set((m.obstacles||[]).map(o=>o[3]||'rock'))];
+function scatter(fd,avoid){const sc=pick(Object.keys(SCK)),obs=[];for(let t=0;obs.length<3&&t<600;t++){const r=pick([.8,1,1.2]),x=Math.round((Math.random()*17-8.5)*2)/2,y=Math.round((Math.random()*11-5.5)*2)/2;if(Math.abs(x)+r>9.6||Math.abs(y)+r>6.6||fd(x,y)<r+.7||avoid.some(a=>Math.hypot(x-a[0],y-a[1])<r+1.4)||obs.some(o=>Math.hypot(x-o[0],y-o[1])<r+o[2]+.4))continue;obs.push([x,y,r,pick(SCK[sc])])}return{scene:sc,obstacles:obs}}
+function genLine(){for(;;){const x1=ri(-8,-2),x2=ri(2,8),y1=ri(-5,5),m=pick([-2,-1.5,-1,-0.5,0,0.5,1,1.5,2]),y2=y1+m*(x2-x1);if(Number.isInteger(y2)&&Math.abs(y2)<=6){const L=Math.hypot(x2-x1,y2-y1);return Object.assign({targets:[[x1,y1,'A'],[x2,y2,'B']],story:`ลากเส้นตรงผ่านจุดเป้าหมาย A${P(x1,y1)} และ B${P(x2,y2)} ให้ได้ในครั้งแรก`},scatter((x,y)=>Math.abs((y2-y1)*x-(x2-x1)*y+x2*y1-y2*x1)/L,[[x1,y1],[x2,y2]]))}}}
+function genCircle(){for(;;){const h=ri(-4,4),k=ri(-2,2),d=pick([[3,4],[4,3],[-3,4],[4,-3],[-4,-3],[0,3],[3,0],[0,-4],[-4,0],[0,5],[5,0]]),r=Math.hypot(d[0],d[1]);if(Math.abs(h)+r<=9.5&&Math.abs(k)+r<=6.5)return Object.assign(scatter((x,y)=>Math.abs(Math.hypot(x-h,y-k)-r),[[h,k],[h+d[0],k+d[1]]]),{targets:[[h+d[0],k+d[1],'P']],refs:[{k:'pt',x:h,y:k,label:'C'}],story:`สร้างวงกลมที่มีจุดศูนย์กลาง C${P(h,k)} และผ่านจุดเป้าหมาย P${P(h+d[0],k+d[1])}`,cond:`จุดศูนย์กลางต้องอยู่ที่ C${P(h,k)}`,need:i=>near(i.h,h)&&near(i.k,k)?'':`จุดศูนย์กลางของกราฟอยู่ที่ ${P(i.h,i.k)} ยังไม่ใช่ C${P(h,k)}`})}}
+
+const M=[
+{id:'w1',type:'line',lv:0,name:'เส้นตรงสุ่ม',gen:genLine,real:'หาความชัน m = (y₂ − y₁)/(x₂ − x₁) ก่อน แล้วใช้รูป y − y₁ = m(x − x₁)'},
+{id:'w2',type:'circle',lv:0,name:'วงกลมสุ่ม',gen:genCircle,real:'ระยะจากจุดศูนย์กลางถึงจุดเป้าหมายคือรัศมี แล้วเขียน (x − h)² + (y − k)² = r²'},
+{id:'l1',type:'line',lv:1,name:'เดินสายไฟ',story:'เดินสายไฟจากเสา A(−6, −4) ไปยังเสา B(6, 2) ให้ตึงและสั้นที่สุด โดยไม่พาดผ่านต้นไม้หรือก้อนหิน',real:'ความชันคืออัตราการเปลี่ยนแปลงของ y เทียบกับ x ใช้ออกแบบทางลาด หลังคา และคิดค่าบริการต่อหน่วย',targets:[[-6,-4,'A'],[6,2,'B']],scene:'field',obstacles:[[0,3,1.2,'tree'],[-2,-5,1,'rock'],[7,-3,1,'tree']]},
+{id:'l2',type:'line',lv:2,name:'ตัดถนนใหม่',story:'ตัดถนนใหม่ให้ตั้งฉากกับถนนเดิม y = 2x + 1 ที่ทางแยก P(2, 5)',real:'ผลคูณของความชันของเส้นตรงสองเส้นที่ตั้งฉากกันเท่ากับ −1 (เมื่อไม่มีเส้นใดขนานกับแกน y) ใช้วางผังถนนและผังอาคาร',targets:[[2,5,'P']],scene:'city',obstacles:[[6,-1,1.2,'house'],[-6,4,1,'pond']],refs:[{k:'line',a:2,b:-1,c:1,label:'ถนนเดิม'}],cond:'ถนนใหม่ต้องตั้งฉากกับ y = 2x + 1',need:i=>i.vertical||!near(i.m,-0.5,0.02)?`ความชันของกราฟคือ ${i.vertical?'ไม่นิยาม':fmt(i.m)} ยังไม่ตั้งฉากกับถนนเดิม`:''},
+{id:'c1',type:'circle',lv:1,name:'เสาสัญญาณ',story:'เสาสัญญาณที่ T(1, −1) ส่งสัญญาณได้ไกลเท่ากันทุกทิศทาง และขอบพื้นที่ครอบคลุมผ่านหมู่บ้าน V(4, 3) พอดี จงสร้างกราฟของขอบพื้นที่ครอบคลุม',real:'พื้นที่ครอบคลุมของเสาสัญญาณ จุดกระจายสัญญาณ Wi-Fi และหอกระจายข่าวเป็นวงกลม',targets:[[4,3,'V']],refs:[{k:'pt',x:1,y:-1,label:'T'}],scene:'field',obstacles:[[-6,4,1.2,'house'],[7,-4,1,'tree']],cond:'ทุกจุดบนกราฟต้องอยู่ห่างจากเสา T(1, −1) เท่ากัน',need:i=>near(i.h,1)&&near(i.k,-1)?'':`จุดศูนย์กลางของกราฟอยู่ที่ ${P(i.h,i.k)} ยังไม่ใช่เสา T(1, −1)`},
+{id:'c2',type:'circle',lv:3,name:'สปริงเกลอร์แปลงผัก',story:'วางสปริงเกลอร์ 1 ตัวให้น้ำครอบคลุมต้นกล้าทั้ง 4 ต้น โดยใช้รัศมีน้อยที่สุดเพื่อประหยัดน้ำ',real:'วงกลมที่เล็กที่สุดซึ่งล้อมทุกจุด ใช้เลือกที่ตั้งสถานีดับเพลิง เสาไฟ และจุดบริการ',enclose:[[-5,2],[1,2],[-2,5],[-2,-1]],scene:'farm',obstacles:[[2.5,5,1,'house'],[-6.5,-2,1,'rock'],[4,-3,1.2,'pond']],cond:'รัศมีต้องน้อยที่สุดเท่าที่เป็นไปได้',need:i=>i.r>3.15?`ล้อมครบแล้ว แต่ r = ${fmt(i.r)} ยังไม่ใช่รัศมีที่น้อยที่สุด`:''},
+{id:'p1',type:'parabola',lv:1,name:'วิถีลูกบาสเกตบอล',story:'ลูกบาสเกตบอลลอยจากมือ S(−4, −3) ขึ้นถึงจุดสูงสุด H(0, 5) แล้วตกลงห่วง K(4, −3)',real:'แนวการเคลื่อนที่ของวัตถุที่ถูกโยน (เมื่อไม่คิดแรงต้านอากาศ) เป็นพาราโบลา ใช้วิเคราะห์การชู้ต การทุ่มน้ำหนัก และการฉีดน้ำดับเพลิง',targets:[[-4,-3,'S'],[0,5,'H'],[4,-3,'K']],scene:'sky',obstacles:[[2.6,4.6,0.7,'bird'],[-7,4,1,'cloud']]},
+{id:'p2',type:'parabola',lv:3,name:'จานดาวเทียม',story:'ออกแบบหน้าตัดจานดาวเทียมให้ขอบจานอยู่ที่ R₁(−4, 2) และ R₂(4, 2) และตัวรับสัญญาณอยู่ที่โฟกัส F(0, 2) พอดี',real:'คลื่นที่เคลื่อนที่ขนานกับแกนสมมาตร เมื่อสะท้อนผิวพาราโบลาจะรวมกันที่โฟกัส ใช้ในจานดาวเทียม ไฟฉาย และเตาแสงอาทิตย์',targets:[[-4,2,'R₁'],[4,2,'R₂']],refs:[{k:'pt',x:0,y:2,label:'F'}],scene:'sky',obstacles:[[-8,5.5,1,'bird']],cond:'โฟกัสของพาราโบลาต้องอยู่ที่ F(0, 2)',need:i=>near(i.fx,0)&&near(i.fy,2)?'':`โฟกัสของกราฟอยู่ที่ ${P(i.fx,i.fy)} ยังไม่ตรงกับตัวรับ F(0, 2)`},
+{id:'e1',type:'ellipse',lv:1,name:'ลู่วิ่งรอบสนาม',story:'สร้างลู่วิ่งเป็นเส้นโค้งปิดที่มีจุดศูนย์กลาง O(0, 0) และผ่านหลักทั้งสี่ A(6, 0), B(0, 4), C(−6, 0), D(0, −4)',real:'วงรีพบในลู่วิ่ง โต๊ะประชุม ซุ้มประตู และสะพานโค้ง',targets:[[6,0,'A'],[0,4,'B'],[-6,0,'C'],[0,-4,'D']],scene:'field',obstacles:[[0,6,0.8,'cone'],[8.2,5,1,'tree'],[-8.2,-5,1,'tree']]},
+{id:'e2',type:'ellipse',lv:3,name:'วงโคจรดาวหาง',story:'ดาวหางโคจรรอบดวงอาทิตย์เป็นวงโคจรปิด โดยมีดวงอาทิตย์ S(−3, 1) เป็นโฟกัสหนึ่ง อีกโฟกัสอยู่ที่ F₂(5, 1) และวงโคจรผ่านจุดสังเกต Q(1, 4)',real:'กฎของเคปเลอร์: ดาวเคราะห์และดาวหางโคจรเป็นวงรี โดยมีดวงอาทิตย์อยู่ที่โฟกัสหนึ่ง',targets:[[1,4,'Q']],refs:[{k:'pt',x:-3,y:1,label:'S',sun:1},{k:'pt',x:5,y:1,label:'F₂'}],scene:'space',obstacles:[[1,-4.5,1.2,'asteroid'],[-6.5,4.5,1,'planet'],[8,-3,0.9,'asteroid']],cond:'โฟกัสทั้งสองต้องอยู่ที่ S(−3, 1) และ F₂(5, 1)',need:i=>fociAt(i,[-3,1],[5,1])?'':`โฟกัสของกราฟอยู่ที่ ${P(...i.f[0])} และ ${P(...i.f[1])} ยังไม่ตรงกับ S และ F₂`},
+{id:'h1',type:'hyperbola',lv:2,name:'หอหล่อเย็น',story:'หน้าตัดผนังหอหล่อเย็นเป็นเส้นโค้งสองกิ่งที่ไม่บรรจบกัน ช่วงคอดแคบที่สุดอยู่ที่จุดยอด V₁(−3, 0) และ V₂(3, 0) และผนังเข้าใกล้เส้นกำกับ y = ±{4/3}x',real:'หน้าตัดของหอหล่อเย็นในโรงไฟฟ้าเป็นไฮเพอร์โบลา เพราะแข็งแรงและใช้วัสดุน้อย',targets:[[-3,0,'V₁'],[3,0,'V₂']],refs:[{k:'line',a:4,b:-3,c:0},{k:'line',a:4,b:3,c:0,label:'เส้นกำกับ'}],scene:'city',obstacles:[[8,0.6,1,'factory'],[-8,-0.6,1,'factory']],cond:'เส้นกำกับต้องมีความชัน ±{4/3}',need:i=>near(i.s,4/3,0.03)?'':`เส้นกำกับของกราฟมีความชัน ±${nf(i.s)} ยังไม่ใช่ ±{4/3}`},
+{id:'h2',type:'hyperbola',lv:3,name:'ระบุตำแหน่งเรือ',story:'สถานี A(−5, 0) และ B(5, 0) รับสัญญาณจากเรือลำเดียวกัน คำนวณได้ว่าระยะจากเรือถึงสองสถานีต่างกัน 8 หน่วย จงวาดแนวที่เรืออาจอยู่ได้ทั้งหมด',real:'หลักการเดียวกับระบบนำทาง LORAN และการหาตำแหน่งจากผลต่างเวลาของสัญญาณ',targets:[],refs:[{k:'pt',x:-5,y:0,label:'A'},{k:'pt',x:5,y:0,label:'B'}],scene:'sea',obstacles:[[0,4,1.5,'island'],[0,-4.5,1.2,'reef']],cond:'โฟกัสคือสถานี A, B และค่าสัมบูรณ์ของผลต่างของระยะทาง 2a = 8',need:i=>!fociAt(i,[-5,0],[5,0])?`โฟกัสของกราฟอยู่ที่ ${P(...i.f[0])} และ ${P(...i.f[1])} ยังไม่ใช่สถานี A และ B`:near(i.a,4,0.05)?'':`ค่าสัมบูรณ์ของผลต่างของระยะทาง (2a) ของกราฟคือ ${fmt(2*i.a)} ยังไม่ใช่ 8`}
+];
+
+function parse(src){
+  const s=src.replace(/²/g,'^2').replace(/³/g,'^3').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').toLowerCase();
+  const T=[];let i=0;
+  while(i<s.length){const ch=s[i];if(/\s/.test(ch)){i++;continue}
+    const n=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(n){T.push({t:'n',v:+n[1]});i+=n[1].length;continue}
+    if(ch==='x'||ch==='y'){T.push({t:'v',v:ch});i++;continue}
+    if('+-*/^()='.includes(ch)){T.push({t:ch});i++;continue}
+    throw `ใช้ "${ch}" ไม่ได้ ใช้ได้เฉพาะ x, y, ตัวเลข และ + - * / ^ ( )`}
+  const eqs=T.filter(t=>t.t==='=').length;
+  if(eqs!==1)throw 'สมการต้องมีเครื่องหมาย = หนึ่งตัวพอดี';
+  const k=T.findIndex(t=>t.t==='=');
+  return{L:side(T.slice(0,k)),R:side(T.slice(k+1))};
+}
+function side(T){
+  if(!T.length)throw 'ด้านหนึ่งของสมการว่างอยู่';
+  let p=0;const peek=()=>T[p],eat=t=>T[p]&&T[p].t===t?(p++,true):false;
+  const expr=()=>{let f=term();for(;;){if(eat('+')){const a=f,b=term();f=(x,y)=>a(x,y)+b(x,y)}else if(eat('-')){const a=f,b=term();f=(x,y)=>a(x,y)-b(x,y)}else return f}};
+  const term=()=>{let f=unary();for(;;){if(eat('*')){const a=f,b=unary();f=(x,y)=>a(x,y)*b(x,y)}else if(eat('/')){const a=f,b=unary();f=(x,y)=>a(x,y)/b(x,y)}else if(peek()&&['n','v','('].includes(peek().t)){const a=f,b=power();f=(x,y)=>a(x,y)*b(x,y)}else return f}};
+  const unary=()=>{if(eat('-')){const a=unary();return(x,y)=>-a(x,y)}if(eat('+'))return unary();return power()};
+  const power=()=>{const b=atom();if(eat('^')){const e=unary();return(x,y)=>Math.pow(b(x,y),e(x,y))}return b};
+  const atom=()=>{const t=T[p++];if(!t)throw 'สมการยังเขียนไม่จบ';
+    if(t.t==='n'){const v=t.v;return()=>v}
+    if(t.t==='v')return t.v==='x'?x=>x:(x,y)=>y;
+    if(t.t==='('){const f=expr();if(!eat(')'))throw 'วงเล็บไม่ครบคู่';return f}
+    throw `มีเครื่องหมาย "${t.t}" อยู่ผิดตำแหน่ง`};
+  const f=expr();if(p<T.length)throw 'วงเล็บหรือเครื่องหมายไม่ครบคู่';return f;
+}
+
+function classify(G){
+  const F0=G(0,0),a1=G(1,0),a0=G(-1,0),b1=G(0,1),b0=G(0,-1);
+  let A=(a1+a0)/2-F0,D=(a1-a0)/2,C=(b1+b0)/2-F0,E=(b1-b0)/2,B=(G(1,1)-G(1,-1)-G(-1,1)+G(-1,-1))/4,F=F0;
+  if(![A,B,C,D,E,F].every(Number.isFinite))throw 'สมการนี้หาค่าไม่ได้ในบางจุด (เช่น หารด้วยศูนย์) จึงไม่ใช่ภาคตัดกรวย';
+  for(const[x,y]of[[2.3,-1.7],[-3.1,2.9],[0.7,4.2],[5,-5],[-6.4,-0.6]]){const g=G(x,y),q=A*x*x+B*x*y+C*y*y+D*x+E*y+F;if(!(Math.abs(g-q)<=1e-6*Math.max(1,Math.abs(g))))throw 'สมการนี้มีดีกรีสูงกว่าสอง จึงไม่ใช่ภาคตัดกรวย'}
+  const m=Math.max(Math.abs(A),Math.abs(B),Math.abs(C),Math.abs(D),Math.abs(E));
+  if(m<1e-12)throw 'ตัวแปร x และ y หักล้างกันหมด สมการนี้ไม่มีกราฟ';
+  A/=m;B/=m;C/=m;D/=m;E/=m;F/=m;const e=1e-9;
+  if(Math.abs(B)>1e-6)throw 'สมการมีพจน์ xy (กราฟถูกหมุนแกน) ซึ่งอยู่นอกขอบเขตเนื้อหา ลองจัดรูปใหม่';
+  if(Math.abs(A)<e&&Math.abs(C)<e)return Math.abs(E)>e?{t:'line',m:-D/E,c:-F/E}:{t:'line',vertical:true,x0:-F/D};
+  if(Math.abs(A)>e&&Math.abs(C)>e){
+    const h=-D/(2*A),k=-E/(2*C),R=A*h*h+C*k*k-F;
+    if(A*C>0){if(R/A<=1e-9)throw 'สมการนี้ไม่มีกราฟ (ค่าทางขวาไม่เป็นบวก) ตรวจเครื่องหมายอีกครั้ง';
+      const a2=R/A,b2=R/C;
+      if(Math.abs(A-C)<=1e-6*Math.max(Math.abs(A),Math.abs(C)))return{t:'circle',h,k,r:Math.sqrt(a2)};
+      const c=Math.sqrt(Math.abs(a2-b2));
+      return a2>b2?{t:'ellipse',h,k,a:Math.sqrt(a2),b:Math.sqrt(b2),f:[[h-c,k],[h+c,k]]}:{t:'ellipse',h,k,a:Math.sqrt(b2),b:Math.sqrt(a2),f:[[h,k-c],[h,k+c]]}}
+    if(Math.abs(R)<1e-9)throw 'กราฟนี้เป็นเส้นตรงสองเส้นตัดกัน ไม่ใช่ไฮเพอร์โบลา';
+    const a2=R/A,b2=R/C,c=Math.sqrt(Math.abs(a2)+Math.abs(b2)),s=Math.sqrt(-A/C);
+    return a2>0?{t:'hyperbola',h,k,a:Math.sqrt(a2),b:Math.sqrt(-b2),s,f:[[h-c,k],[h+c,k]]}:{t:'hyperbola',h,k,a:Math.sqrt(b2),b:Math.sqrt(-a2),s,f:[[h,k-c],[h,k+c]]}}
+  if(Math.abs(A)>e){if(Math.abs(E)<e)throw 'กราฟนี้เป็นเส้นตรงแนวตั้งหรือไม่มีกราฟ ไม่ใช่พาราโบลา (ต้องมีพจน์ y กำลังหนึ่ง)';
+    const a=-A/E,b=-D/E,c=-F/E,vx=-b/(2*a),vy=c-b*b/(4*a);return{t:'parabola',vx,vy,fx:vx,fy:vy+1/(4*a),dir:a>0?'ขึ้น':'ลง'}}
+  if(Math.abs(D)<e)throw 'กราฟนี้เป็นเส้นตรงแนวนอนหรือไม่มีกราฟ ไม่ใช่พาราโบลา (ต้องมีพจน์ x กำลังหนึ่ง)';
+  const a=-C/D,b=-E/D,c=-F/D,vy=-b/(2*a),vx=c-b*b/(4*a);return{t:'parabola',vx,vy,fx:vx+1/(4*a),fy:vy,dir:a>0?'ขวา':'ซ้าย'};
+}
+function describe(i){
+  if(i.t==='line')return i.vertical?`เส้นตรง x = ${nf(i.x0)}`:`เส้นตรง ความชัน m = ${nf(i.m)} ตัดแกน y ที่ ${nf(i.c)}`;
+  if(i.t==='circle')return `วงกลม จุดศูนย์กลาง ${PN(i.h,i.k)} รัศมี r = ${nf(i.r)}`;
+  if(i.t==='ellipse')return `วงรี จุดศูนย์กลาง ${PN(i.h,i.k)} a = ${nf(i.a)}, b = ${nf(i.b)} โฟกัส ${PN(...i.f[0])} และ ${PN(...i.f[1])}`;
+  if(i.t==='parabola')return `พาราโบลาเปิด${i.dir} จุดยอด ${PN(i.vx,i.vy)} โฟกัส ${PN(i.fx,i.fy)}`;
+  return `ไฮเพอร์โบลา จุดศูนย์กลาง ${PN(i.h,i.k)} a = ${nf(i.a)}, b = ${nf(i.b)} โฟกัส ${PN(...i.f[0])} และ ${PN(...i.f[1])} เส้นกำกับมีความชัน ±${nf(i.s)}`;
+}
+function trace(G){
+  const nx=400,ny=280,dx=(XMAX-XMIN)/nx,dy=(YMAX-YMIN)/ny,v=new Float64Array((nx+1)*(ny+1)),seg=[];
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)v[j*(nx+1)+i]=G(XMIN+i*dx,YMIN+j*dy);
+  const p=[],ed=(u,w,xa,ya,xb,yb)=>{if((u<0)!==(w<0)){const t=u/(u-w);p.push(xa+t*(xb-xa),ya+t*(yb-ya))}};
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const a=v[j*(nx+1)+i],b=v[j*(nx+1)+i+1],c=v[(j+1)*(nx+1)+i+1],d=v[(j+1)*(nx+1)+i];
+    if(!Number.isFinite(a+b+c+d))continue;
+    const x0=XMIN+i*dx,y0=YMIN+j*dy,x1=x0+dx,y1=y0+dy;p.length=0;
+    ed(a,b,x0,y0,x1,y0);ed(b,c,x1,y0,x1,y1);ed(c,d,x1,y1,x0,y1);ed(d,a,x0,y1,x0,y0);
+    if(p.length>=4)seg.push(...p.slice(0,p.length>=8?8:4));}
+  return seg;
+}
+function minDist(seg,px,py){let best=Infinity;for(let i=0;i<seg.length;i+=4){const ax=seg[i],ay=seg[i+1],bx=seg[i+2],by=seg[i+3],vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy;let t=L?((px-ax)*vx+(py-ay)*vy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*vx-px,ay+t*vy-py);if(d<best)best=d}return best}
+
+let S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:1},cur=null,col={},W=0,H=0,u=1,anim=0,wipeArm=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cv=$('cv'),ctx=cv.getContext('2d');
+const sx=x=>(x-XMIN)*u,sy=y=>(YMAX-y)*u;
+function readCol(){for(const s of document.querySelectorAll('#pal span'))col[s.dataset.k]=getComputedStyle(s).color}
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;u=W/(XMAX-XMIN);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function label(t,x,y,al='left'){ctx.font=`600 13px 'IBM Plex Sans Thai',sans-serif`;ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=col.board;ctx.strokeText(t,x,y);ctx.fillStyle=col.ink;ctx.fillText(t,x,y)}
+function star(X,Y,R,fill){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;ctx.lineTo(X+r*Math.cos(a),Y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#3a2c00';ctx.stroke()}
+function rock(x,y,r,n){const X=sx(x),Y=sy(y),R=r*u;ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(X+R*.18,Y+R*.22,R,R*.9,0,0,7);ctx.fill();const g=ctx.createRadialGradient(X-R*.4,Y-R*.45,R*.1,X,Y,R);g.addColorStop(0,col.rockhi);g.addColorStop(1,col.rock);ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.fillStyle='rgba(0,0,0,.18)';for(let k=0;k<3;k++){const a=n*2.1+k*2.3;ctx.beginPath();ctx.arc(X+Math.cos(a)*R*.45,Y+Math.sin(a)*R*.45,R*(.1+.05*k),0,7);ctx.fill()}}
+const TINT={field:'rgba(70,175,85,.10)',farm:'rgba(165,190,55,.12)',city:'rgba(125,130,160,.10)',sky:'rgba(80,160,255,.10)',space:'rgba(70,45,160,.12)',sea:'rgba(30,140,230,.12)'};
+function scene(sc){if(!TINT[sc])return;ctx.fillStyle=TINT[sc];ctx.fillRect(0,0,W,H);let q=11;const rnd=()=>(q=q*16807%2147483647)/2147483647;ctx.save();
+  if(sc==='space'){ctx.fillStyle=col.axis;for(let i=0;i<70;i++){ctx.globalAlpha=.25+rnd()*.45;ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,.6+rnd()*1.4,0,7);ctx.fill()}}
+  else if(sc==='sea'){ctx.strokeStyle='#2a8fd6';ctx.globalAlpha=.35;ctx.lineWidth=1.6;for(let i=0;i<16;i++){const X=rnd()*W,Y=rnd()*H,w=10+rnd()*8;ctx.beginPath();ctx.moveTo(X-w,Y);ctx.quadraticCurveTo(X-w/2,Y-5,X,Y);ctx.quadraticCurveTo(X+w/2,Y+5,X+w,Y);ctx.stroke()}}
+  else if(sc==='field'||sc==='farm'){ctx.strokeStyle='#3a9a4a';ctx.globalAlpha=.45;ctx.lineWidth=1.6;for(let i=0;i<22;i++){const X=rnd()*W,Y=rnd()*H;ctx.beginPath();ctx.moveTo(X-4,Y-6);ctx.lineTo(X-1,Y);ctx.moveTo(X,Y-8);ctx.lineTo(X,Y);ctx.moveTo(X+4,Y-6);ctx.lineTo(X+1,Y);ctx.stroke()}}
+  else if(sc==='sky'){ctx.fillStyle=col.axis;ctx.globalAlpha=.08;for(let i=0;i<4;i++){const X=rnd()*W,Y=rnd()*H*.8,R=14+rnd()*10;for(const[a,b,c]of[[-1,.2,.7],[0,-.2,1],[1,.2,.7]]){ctx.beginPath();ctx.arc(X+a*R,Y+b*R,c*R,0,7);ctx.fill()}}}
+  else if(sc==='city'){ctx.fillStyle=col.axis;ctx.globalAlpha=.07;let X=0;while(X<W){const w=26+rnd()*30,h=30+rnd()*70;ctx.fillRect(X,H-h,w-4,h);X+=w}}
+  ctx.restore()}
+function blobs(X,Y,R,L,c1,c2){ctx.fillStyle=c1;for(const[a,b,c]of L){ctx.beginPath();ctx.arc(X+a*R,Y+b*R,c*R,0,7);ctx.fill()}ctx.fillStyle=c2;for(const[a,b,c]of L){ctx.beginPath();ctx.arc(X+a*R-c*R*.18,Y+b*R-c*R*.25,c*R*.6,0,7);ctx.fill()}}
+function shadow(X,Y,R){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(X,Y+R*.86,R*.75,R*.16,0,0,7);ctx.fill()}
+function ob(o,n){const[x,y,r,k='rock']=o,X=sx(x),Y=sy(y),R=r*u;
+  if(k==='reef'){ctx.save();ctx.strokeStyle='#2a8fd6';ctx.globalAlpha=.55;ctx.lineWidth=2;for(const d of[4,9]){ctx.beginPath();ctx.arc(X,Y,R+d,0,7);ctx.stroke()}ctx.restore()}
+  if(k==='asteroid'){ctx.save();ctx.strokeStyle=col.rockhi;ctx.lineCap='round';for(let i=0;i<3;i++){ctx.globalAlpha=.45-i*.1;ctx.lineWidth=R*(.5-i*.12);ctx.beginPath();ctx.moveTo(X-R*.2,Y-R*.2);ctx.lineTo(X-R*(1.6+i*.3),Y-R*(1.1+i*.1)+i*R*.3);ctx.stroke()}ctx.restore()}
+  if(k==='rock'||k==='reef'||k==='asteroid')return rock(x,y,r,n);
+  ctx.save();
+  if(!['tree','pond','planet'].includes(k)){ctx.setLineDash([4,4]);ctx.strokeStyle=col.axis;ctx.globalAlpha=.55;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(k==='tree'){shadow(X,Y,R);ctx.fillStyle='#7a4a22';ctx.fillRect(X-R*.13,Y+R*.1,R*.26,R*.78);blobs(X,Y,R,[[0,-.38,.5],[-.42,-.08,.44],[.42,-.08,.44],[-.22,.2,.4],[.22,.2,.4],[0,-.05,.45]],'#1f7a35','#3fae55');ctx.fillStyle='#9be3a3';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(X-R*.2,Y-R*.55,R*.1,0,7);ctx.fill();ctx.globalAlpha=1;if(n%2){ctx.fillStyle='#ff5a3c';for(const[a,b]of[[-.35,.05],[.3,-.2],[.1,.3]]){ctx.beginPath();ctx.arc(X+a*R,Y+b*R,R*.08,0,7);ctx.fill()}}}
+  else if(k==='house'){shadow(X,Y,R);ctx.fillStyle='#f6e7c8';ctx.strokeStyle='#7a5a3a';ctx.lineWidth=1.5;ctx.fillRect(X-R*.56,Y-R*.12,R*1.12,R*.84);ctx.strokeRect(X-R*.56,Y-R*.12,R*1.12,R*.84);ctx.fillStyle='#d7442e';ctx.strokeStyle='#8e2a1c';ctx.beginPath();ctx.moveTo(X-R*.76,Y-R*.08);ctx.lineTo(X,Y-R*.8);ctx.lineTo(X+R*.76,Y-R*.08);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8a5a2b';ctx.fillRect(X-R*.13,Y+R*.3,R*.26,R*.42);ctx.fillStyle='#7fc4ff';ctx.fillRect(X+R*.24,Y+R*.06,R*.22,R*.2);ctx.fillRect(X-R*.46,Y+R*.06,R*.22,R*.2)}
+  else if(k==='pond'){const g=ctx.createRadialGradient(X-R*.3,Y-R*.3,R*.1,X,Y,R);g.addColorStop(0,'#8fd3fa');g.addColorStop(1,'#2b7fc4');ctx.fillStyle='#b98f5a';ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,R*.86,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.5;for(const c of[.25,.45]){ctx.beginPath();ctx.arc(X-R*.2,Y-R*.1,R*c,3.6,5.4);ctx.stroke()}ctx.fillStyle='#3fae55';ctx.beginPath();ctx.arc(X+R*.38,Y+R*.3,R*.2,.5,6.6);ctx.lineTo(X+R*.38,Y+R*.3);ctx.fill();ctx.fillStyle='#ff8fc0';ctx.beginPath();ctx.arc(X+R*.32,Y+R*.24,R*.07,0,7);ctx.fill()}
+  else if(k==='bird'){ctx.strokeStyle=col.ink;ctx.lineWidth=2.2;ctx.lineCap='round';for(const[a,b,c]of[[-.4,-.25,.3],[.35,-.4,.24],[0,.2,.34],[.45,.35,.2],[-.45,.45,.18]]){const cx=X+a*R,cy=Y+b*R,w=c*R;ctx.beginPath();ctx.moveTo(cx-w,cy-w*.25);ctx.quadraticCurveTo(cx-w*.5,cy-w*.75,cx,cy);ctx.quadraticCurveTo(cx+w*.5,cy-w*.75,cx+w,cy-w*.25);ctx.stroke()}}
+  else if(k==='cloud'){ctx.strokeStyle='#3f8fe0';ctx.lineWidth=2;ctx.lineCap='round';for(const a of[-.35,0,.35]){ctx.beginPath();ctx.moveTo(X+a*R,Y+R*.45);ctx.lineTo(X+a*R-R*.1,Y+R*.82);ctx.stroke()}blobs(X,Y,R,[[-.45,.05,.38],[0,-.2,.48],[.45,.05,.38],[0,.12,.4]],'#7f8aab','#c3cbe2')}
+  else if(k==='cone'){shadow(X,Y,R);ctx.fillStyle='#d65a0b';ctx.fillRect(X-R*.62,Y+R*.55,R*1.24,R*.2);const w=t=>R*(.1+.32*(t+.8)/1.35);ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(X-w(.55),Y+R*.55);ctx.lineTo(X-w(-.8),Y-R*.8);ctx.lineTo(X+w(-.8),Y-R*.8);ctx.lineTo(X+w(.55),Y+R*.55);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';for(const[a,b]of[[-.4,-.18],[.1,.32]]){ctx.beginPath();ctx.moveTo(X-w(b),Y+b*R);ctx.lineTo(X-w(a),Y+a*R);ctx.lineTo(X+w(a),Y+a*R);ctx.lineTo(X+w(b),Y+b*R);ctx.closePath();ctx.fill()}}
+  else if(k==='planet'){ctx.strokeStyle='#c9a2ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,R*.98,R*.3,-.35,Math.PI,2*Math.PI);ctx.stroke();const g=ctx.createRadialGradient(X-R*.25,Y-R*.3,R*.1,X,Y,R*.7);g.addColorStop(0,'#ffd99a');g.addColorStop(1,'#d36a26');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,R*.68,0,7);ctx.fill();ctx.strokeStyle='rgba(120,50,10,.35)';ctx.lineWidth=R*.08;for(const b of[-.2,.15]){ctx.beginPath();ctx.moveTo(X-R*.6,Y+b*R);ctx.quadraticCurveTo(X,Y+b*R+R*.1,X+R*.6,Y+b*R);ctx.stroke()}ctx.strokeStyle='#c9a2ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,R*.98,R*.3,-.35,0,Math.PI);ctx.stroke()}
+  else if(k==='factory'){shadow(X,Y,R);ctx.fillStyle='#a14a3a';ctx.fillRect(X+R*.22,Y-R*.78,R*.2,R*.8);ctx.fillStyle='rgba(160,170,195,.75)';for(const[a,b,c]of[[.38,-.9,.13],[.2,-.98,.1]]){ctx.beginPath();ctx.arc(X+a*R,Y+b*R,c*R,0,7);ctx.fill()}ctx.fillStyle='#6f7899';ctx.fillRect(X-R*.66,Y-R*.4,R*.82,R*1.12);ctx.fillStyle='#525b7d';ctx.fillRect(X+R*.16,Y+R*.05,R*.5,R*.67);ctx.fillStyle='#ffd23f';for(let i=0;i<3;i++)for(let j=0;j<2;j++)ctx.fillRect(X-R*.55+j*R*.38,Y-R*.28+i*R*.32,R*.2,R*.17);ctx.fillRect(X+R*.28,Y+R*.2,R*.26,R*.14)}
+  else if(k==='island'){ctx.fillStyle='rgba(95,182,234,.35)';ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.fillStyle='#e9cf8b';ctx.beginPath();ctx.ellipse(X,Y+R*.42,R*.82,R*.32,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a2b';ctx.lineWidth=R*.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X-R*.08,Y+R*.38);ctx.quadraticCurveTo(X-R*.12,Y-R*.1,X+R*.12,Y-R*.42);ctx.stroke();ctx.fillStyle='#2f9a48';for(const a of[-2.6,-1.9,-1.2,-.5,.2]){ctx.beginPath();ctx.ellipse(X+R*.12+Math.cos(a)*R*.3,Y-R*.42+Math.sin(a)*R*.22,R*.34,R*.1,a,0,7);ctx.fill()}ctx.fillStyle='#6b3f1d';ctx.beginPath();ctx.arc(X+R*.06,Y-R*.36,R*.06,0,7);ctx.arc(X+R*.18,Y-R*.34,R*.06,0,7);ctx.fill()}
+  ctx.restore()}
+function seed(x,y,bad){const X=sx(x),Y=sy(y);ctx.fillStyle=col.seed;ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(X+6,Y-8,6,3,-.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(X-5,Y-9,5,2.5,.7,0,7);ctx.fill();if(bad){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,11,0,7);ctx.stroke()}label(P(x,y),X+10,Y+12)}
+function lineRef(r){ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle=col.axis;ctx.lineWidth=2;ctx.beginPath();if(r.b){ctx.moveTo(sx(XMIN),sy((-r.a*XMIN-r.c)/r.b));ctx.lineTo(sx(XMAX),sy((-r.a*XMAX-r.c)/r.b))}else{ctx.moveTo(sx(-r.c/r.a),0);ctx.lineTo(sx(-r.c/r.a),H)}ctx.stroke();ctx.restore();if(r.label&&r.b){const x=XMAX-2.6,y=(-r.a*x-r.c)/r.b;if(y>YMIN&&y<YMAX)label(r.label,sx(x),sy(y)-14,'center');else{const yy=YMAX-1,xx=(-r.b*yy-r.c)/r.a;label(r.label,sx(xx)+8,sy(yy))}}}
+function draw(prog=1){
+  if(!W||!cur)return;const m=cur.m,last=cur.shots[cur.shots.length-1];
+  ctx.clearRect(0,0,W,H);ctx.fillStyle=col.board;ctx.fillRect(0,0,W,H);scene(m.scene);
+  ctx.lineWidth=1;ctx.strokeStyle=col.grid;ctx.beginPath();
+  for(let x=XMIN;x<=XMAX;x++){ctx.moveTo(sx(x)+.5,0);ctx.lineTo(sx(x)+.5,H)}
+  for(let y=YMIN;y<=YMAX;y++){ctx.moveTo(0,sy(y)+.5);ctx.lineTo(W,sy(y)+.5)}ctx.stroke();
+  ctx.strokeStyle=col.axis;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,sy(0));ctx.lineTo(W,sy(0));ctx.moveTo(sx(0),0);ctx.lineTo(sx(0),H);ctx.stroke();
+  const st=W<520?4:2;ctx.font=`13px 'IBM Plex Sans Thai',sans-serif`;ctx.fillStyle=col.axis;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let x=XMIN+st;x<XMAX;x+=st)if(x)ctx.fillText(fmt(x),sx(x),sy(0)+3);
+  ctx.textAlign='right';ctx.textBaseline='middle';for(let y=YMIN+st-1;y<YMAX;y+=st)if(y)ctx.fillText(fmt(y),sx(0)-5,sy(y));
+  for(const r of m.refs||[])if(r.k==='line')lineRef(r);
+  (m.obstacles||[]).forEach((o,n)=>ob(o,n+1));
+  ctx.lineCap='round';ctx.lineJoin='round';
+  cur.shots.forEach((s,n)=>{const isLast=n===cur.shots.length-1;ctx.save();ctx.globalAlpha=isLast?1:.3;ctx.strokeStyle=col[s.info.t];ctx.lineWidth=isLast?3.5:2;
+    if(isLast&&prog<1){ctx.beginPath();ctx.rect(0,0,W*prog,H);ctx.clip()}
+    ctx.beginPath();for(let i=0;i<s.seg.length;i+=4){ctx.moveTo(sx(s.seg[i]),sy(s.seg[i+1]));ctx.lineTo(sx(s.seg[i+2]),sy(s.seg[i+3]))}ctx.stroke();ctx.restore();
+    if(isLast&&prog<1){ctx.fillStyle=col[s.info.t];ctx.globalAlpha=.25;ctx.fillRect(W*prog-3,0,6,H);ctx.globalAlpha=1}});
+  if(last&&prog>=1){const i=last.info,pts=i.t==='circle'?[[i.h,i.k]]:i.t==='parabola'?[[i.vx,i.vy],[i.fx,i.fy]]:i.f?[[i.h,i.k],...i.f]:[];ctx.strokeStyle=col[i.t];ctx.lineWidth=2;for(const[x,y]of pts){const X=sx(x),Y=sy(y);ctx.beginPath();ctx.moveTo(X-5,Y-5);ctx.lineTo(X+5,Y+5);ctx.moveTo(X+5,Y-5);ctx.lineTo(X-5,Y+5);ctx.stroke()}}
+  (m.enclose||[]).forEach((e,j)=>seed(e[0],e[1],last&&prog>=1&&!last.inn[j]));
+  for(const r of m.refs||[])if(r.k==='pt'){const X=sx(r.x),Y=sy(r.y);if(r.sun){ctx.strokeStyle=col.sun;ctx.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*11,Y+Math.sin(a)*11);ctx.lineTo(X+Math.cos(a)*15,Y+Math.sin(a)*15);ctx.stroke()}ctx.fillStyle=col.sun;ctx.beginPath();ctx.arc(X,Y,8,0,7);ctx.fill()}else{ctx.fillStyle=col.board;ctx.strokeStyle=col.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(X,Y,2.5,0,7);ctx.fill()}label(r.label+P(r.x,r.y),X+12,Y+15)}
+  (m.targets||[]).forEach((t,j)=>{const X=sx(t[0]),Y=sy(t[1]),hit=last&&prog>=1&&last.hit[j];star(X,Y,12,cur.done||hit?col.ok:col.sun);if(last&&prog>=1&&!hit&&!cur.done){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,17,0,7);ctx.stroke()}label(t[2]+P(t[0],t[1]),X+15,Y-14)});
+}
+function animate(){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(1);const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/700);draw(p);if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+
+const conds=m=>[...(m.targets&&m.targets.length?['กราฟต้องผ่านจุดเป้าหมาย ★ ทุกจุด']:[]),...(m.enclose?['ต้นกล้าทุกต้นต้องอยู่บนกราฟหรือภายในบริเวณที่กราฟล้อม']:[]),...(m.cond?[m.cond]:[]),...(m.obstacles&&m.obstacles.length?[`ห้ามให้กราฟชน${thaiList(obKinds(m).map(k=>OB[k][0]))}`]:[]),'มีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว'];
+function reqStars(){return REQ.reduce((a,id)=>a+(S.best[id]||0),0)}
+function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>เริ่มที่นี่: โจทย์ฝึกพื้นฐาน <small>ครูแนะนำวิธีใช้งานเกม · บอกชนิดของกราฟ สุ่มโจทย์ใหม่ได้ ไม่นับดาวและสถิติ</small></h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ <small>ขั้นสำรวจและค้นหา · ไม่บอกชนิดของกราฟ</small></h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย <small>ขั้นขยายความรู้</small></h3>${G(CHAL)}${EX.length?G(EX):''}</div>`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}${EX.length?G(EX):''}</div>`}`;$('total').textContent=M.reduce((a,m)=>a+(S.best[m.id]||0),0)}
+function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags"><span class="tag ty">${h?'ชนิดของกราฟ: วิเคราะห์จากเงื่อนไขของโจทย์':TN[m.type]}</span><span class="tag">${LV[m.lv]}</span>${m.scene?`<span class="tag">สถานที่: ${SC[m.scene]}</span>`:''}</div><h2>${esc(m.name)}</h2><p>${rich(m.story)}</p><ul class="cond">${conds(m).map(x=>`<li>${rich(x)}</li>`).join('')}</ul>${h?'<p class="real"><b>ในชีวิตจริง</b> แสดงเมื่อทำภารกิจนี้สำเร็จ</p>':`<p class="real"><b>ในชีวิตจริง</b> ${rich(m.real)}</p>`}`;const ok=obKinds(m);$('obleg').textContent=ok.length?`สิ่งกีดขวาง: ${thaiList(ok.map(k=>OB[k][0]))}`:'';$('reroll').hidden=!m.gen}
+function renderAmmo(){$('ammo').innerHTML=[0,1,2].map(i=>`<span class="${i<cur.ammo?'full':''}"></span>`).join('')+`<small>โอกาส ${cur.ammo}/${AMMO}</small>`;$('fire').disabled=cur.done||cur.ammo<=0}
+function flash(ok,html){const f=$('flash'),fg=$('fig');f.className='flash '+(ok?'ok':'bad');f.innerHTML=html;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{f.hidden=true},7000);const r=fg.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function note(kind,html){const r=$('result');r.className='result'+(kind?' '+kind:'');r.innerHTML=html}
+function renderLog(){const L=S.log.slice(0,60);$('logb').innerHTML=L.length?L.map(l=>`<tr><td class="t">${esc(l.ts)}</td><td>${esc(l.name)}</td><td>${esc(TN[l.decl]||'-')}</td><td class="eq">${esc(l.eq)}</td><td class="${l.ok?'okc':'badc'}">${rich(l.msg)}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีการสร้างกราฟ เลือกภารกิจแล้วลองสร้างกราฟครั้งแรก</td></tr>'}
+function open(id,keep){$('flash').hidden=true;let base=M.find(x=>x.id===id)||M[0];if(LK(base))base=M.find(x=>x.id==='w1');cur={m:keep&&cur&&cur.m.id===id?cur.m:Object.assign({},base,base.gen?base.gen():{}),ammo:AMMO,shots:[],done:false,at:Date.now().toString(36)};S.cur=base.id;save();$('ctype').value='';$('eq').value='';preview();renderList();renderCard();renderAmmo();note('',`<p>${S.best[base.id]?`ภารกิจนี้เคยทำได้ ${'★'.repeat(S.best[base.id])} แล้ว ลองทำให้ได้ดาวมากขึ้น`:'อ่านโจทย์ แล้วเขียนสมการลงกระดาษก่อน จากนั้นเลือกชนิดของกราฟ พิมพ์สมการ และกดสร้างกราฟ'}</p>`);draw()}
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function fire(ev){
+  ev.preventDefault();if(cur.done||cur.ammo<=0)return;
+  const decl=$('ctype').value,src=$('eq').value.trim(),m=cur.m;
+  if(!decl)return note('bad','<p class="rt">ยังไม่ได้วางแผน</p><p>เลือกชนิดของกราฟที่จะใช้ก่อนสร้างกราฟ ยังไม่เสียโอกาส</p>');
+  if(!src)return note('bad','<p class="rt">ยังไม่มีสมการ</p><p>พิมพ์สมการก่อนสร้างกราฟ ยังไม่เสียโอกาส</p>');
+  let G,info;
+  try{const f=parse(src);G=(x,y)=>f.L(x,y)-f.R(x,y);info=classify(G)}catch(err){return note('bad',`<p class="rt">สร้างกราฟไม่ได้</p><p>${esc(typeof err==='string'?err:'อ่านสมการไม่ได้ ตรวจวงเล็บและเครื่องหมายอีกครั้ง')}</p><p>ยังไม่เสียโอกาส</p>`)}
+  const seg=trace(G),why=[];cur.ammo--;
+  if(info.t!==decl)why.push(`วางแผนไว้ว่าเป็น${TN[decl]} แต่สมการที่เขียนเป็น${TN[info.t]}`);
+  if(info.t!==m.type)why.push(m.lv>0?'ชนิดของกราฟยังไม่สอดคล้องกับเงื่อนไขของโจทย์ ทบทวนว่าเงื่อนไขใดบอกชนิดของกราฟ':`ภารกิจนี้ต้องใช้${TN[m.type]}`);
+  const hit=(m.targets||[]).map(t=>minDist(seg,t[0],t[1])<=TOL);
+  (m.targets||[]).forEach((t,j)=>{if(!hit[j])why.push(`ยังไม่ผ่านจุดเป้าหมาย ${t[2]}${P(t[0],t[1])}`)});
+  const sf=Math.sign(G(1000,1003)),inn=(m.enclose||[]).map(e=>minDist(seg,e[0],e[1])<=TOL||Math.sign(G(e[0],e[1]))!==sf),out=inn.filter(v=>!v).length;
+  if(out)why.push(`ต้นกล้าอยู่นอกวงอีก ${out} ต้น`);
+  const cr={};(m.obstacles||[]).forEach(o=>{if(minDist(seg,o[0],o[1])<o[2]){const k=o[3]||'rock';cr[k]=(cr[k]||0)+1}});const ck=Object.keys(cr);if(ck.length)why.push(`กราฟชน${thaiList(ck.map(k=>`${OB[k][0]} ${cr[k]} ${OB[k][1]}`))}`);
+  if(!seg.length)why.push('กราฟอยู่นอกกระดานทั้งหมด');
+  if(!why.length&&m.need){const w=m.need(info);if(w)why.push(w)}
+  const ok=!why.length,no=AMMO-cur.ammo,stars=ok?4-no:0;
+  cur.shots.push({seg,info,hit,inn});
+  if(ok){cur.done=true;S.best[m.id]=Math.max(S.best[m.id]||0,stars)}
+  S.log.unshift({ts:now(),id:m.id,lv:m.lv,at:cur.at,no,type:m.type,name:m.name,decl,eq:src,ok,msg:ok?`สำเร็จครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:why[0]});S.log=S.log.slice(0,300);save();
+  const an=`<p><b>ระบบวิเคราะห์สมการ:</b> ${rich(describe(info))}</p>`;
+  if(ok)note('ok',`<p class="rt">สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}</p>${an}<p>ขั้นตรวจสอบ: อธิบายให้เพื่อนอีกทีมฟังว่าค่าแต่ละค่าในสมการมาจากไหน</p>`);
+  else note('bad',`<p class="rt">ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง</p><ul>${why.map(w=>`<li>${rich(w)}</li>`).join('')}</ul>${an}${cur.ammo?'':'<p>ใช้โอกาสครบแล้ว กด "เริ่มภารกิจใหม่" และทบทวนขั้นวางแผนก่อนสร้างกราฟ</p>'}`);
+  renderAmmo();renderList();if(ok)renderCard();renderLog();renderStats();animate();flash(ok,ok?`สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:`ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง<small>${esc(plain(why[0]))} · แตะเพื่อดูรายละเอียด</small>`);
+}
+const KEYS=[{t:'x'},{t:'y'},{t:'a²',v:'^2',c:'sq'},{t:'aⁿ',v:'^',c:'sq'},{t:'('},{t:')'},
+ {t:'7'},{t:'8'},{t:'9'},{t:'÷',v:'/',c:'op'},{t:'(x−h)²',v:'(x-)^2',c:'tp',k:3},{t:'(y−k)²',v:'(y-)^2',c:'tp',k:3},
+ {t:'4'},{t:'5'},{t:'6'},{t:'×',v:'*',c:'op'},{t:'a/b',v:'()/()',c:'tp',k:1},{t:'=',v:' = ',c:'op'},
+ {t:'1'},{t:'2'},{t:'3'},{t:'−',v:'-',c:'op'},{t:'←',v:'L',c:'op'},{t:'→',v:'R',c:'op'},
+ {t:'0'},{t:'.'},{t:'+',v:'+',c:'op'},{t:'⌫',v:'B',c:'del'},{t:'ล้าง',v:'C',c:'del wide'}];
+const KN={'a²':'ยกกำลังสอง','aⁿ':'ยกกำลัง','÷':'หาร','×':'คูณ','−':'ลบ','←':'เลื่อนซ้าย','→':'เลื่อนขวา','⌫':'ลบหนึ่งตัว','(x−h)²':'วงเล็บ x ลบ h ยกกำลังสอง','(y−k)²':'วงเล็บ y ลบ k ยกกำลังสอง','a/b':'เศษส่วน'};
+$('kp').innerHTML=KEYS.map((k,i)=>`<button type="button" data-i="${i}" class="${k.c||''}"${KN[k.t]?` aria-label="${KN[k.t]}"`:''}>${k.t}</button>`).join('');
+function eqHTML(src){
+  const s=src.replace(/²/g,'^2').replace(/³/g,'^3').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/');let i=0;
+  const seq=()=>{const it=[];
+    while(i<s.length&&s[i]!==')'){const ch=s[i];
+      if(ch===' '){i++;continue}
+      if(ch==='('){i++;const h=seq();if(s[i]===')')i++;it.push({h,g:1});continue}
+      if(/[0-9.]/.test(ch)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;it.push({h:esc(s.slice(i,j))});i=j;continue}
+      if(/[a-z]/i.test(ch)){it.push({h:`<i>${esc(ch)}</i>`});i++;continue}
+      if(ch==='^'){i++;let e;if(s[i]==='('){i++;e=seq();if(s[i]===')')i++}else{let j=i;if(s[j]==='-')j++;while(j<s.length&&/[0-9.a-z]/i.test(s[j]))j++;e=esc(s.slice(i,j)).replace('-','−').replace(/([a-z])/gi,'<i>$1</i>');i=j}
+        const pv=it.pop()||{h:''};it.push({h:(pv.g?`(${pv.h})`:pv.h)+`<sup>${e}</sup>`});continue}
+      it.push({op:ch==='*'?'×':ch==='-'?'−':ch});i++}
+    const out=[];
+    for(let k=0;k<it.length;k++){const a=it[k];if(a.op==='/'&&out.length&&!out[out.length-1].op&&it[k+1]&&!it[k+1].op){const ph='<span class="ph">□</span>';out.push({h:frac(out.pop().h||ph,it[++k].h||ph)})}else out.push(a)}
+    return out.map(o=>o.op?(o.op==='/'?'/':` ${o.op} `):o.g?`(${o.h})`:o.h).join('')};
+  let h='';while(i<s.length){h+=seq();if(s[i]===')'){h+=')';i++}}return h}
+function preview(){const s=$('eq').value,p=$('pv');p.className='pv'+(s.trim()?'':' empty');p.innerHTML=s.trim()?eqHTML(s):'สมการที่พิมพ์จะแสดงตรงนี้'}
+function keypad(on){S.kpOff=!on;save();$('kp').hidden=!on;$('kbt').textContent=on?'ซ่อนแป้น':'แป้นสมการ';$('kbt').setAttribute('aria-expanded',on);$('eq').inputMode=on&&matchMedia('(pointer: coarse)').matches?'none':'text'}
+$('flash').addEventListener('click',()=>{$('flash').hidden=true;$('result').scrollIntoView({behavior:'smooth',block:'center'})});
+$('kp').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('kp').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=KEYS[b.dataset.i],v=k.v??k.t,el=$('eq'),n=el.value.length;
+  let s=el.selectionStart??n,en=el.selectionEnd??n;
+  if(v==='L')s=en=Math.max(0,s-1);else if(v==='R'){const j=/^\)(?:\^\d+|\/\()?/.exec(el.value.slice(en));s=en=Math.min(n,en+(j?j[0].length:1))}
+  else if(v==='C'){el.value='';s=en=0}
+  else if(v==='B'){if(s===en&&s>0)s--;el.setRangeText('',s,en,'end');en=s}
+  else{el.setRangeText(v,s,en,'end');s=en=k.k!=null?s+k.k:s+v.length}
+  el.setSelectionRange(s,en);el.focus({preventScroll:true});preview()});
+$('eq').addEventListener('input',preview);
+$('kbt').addEventListener('click',()=>keypad($('kp').hidden));
+const pc=(a,b)=>b?`${a}/${b} (${Math.round(100*a/b)}%)`:'-';
+function stats(){
+  const L=S.log.filter(l=>l.at&&l.no&&l.lv>0).slice().reverse(),A=[],by={};
+  for(const l of L){if(!by[l.at]){by[l.at]=[];A.push(by[l.at])}by[l.at].push(l)}
+  const fs=A.filter(a=>a[0].no===1),first=fs.filter(a=>a[0].ok).length,h=Math.floor(fs.length/2);
+  const e1=fs.slice(0,h),e2=fs.slice(fs.length-h);
+  let miss=0,fix=0,rec=0,recok=0;
+  for(const a of A){for(let i=0;i<a.length-1;i++)if(!a[i].ok){miss++;if(a[i+1].ok)fix++}if(a.some(x=>!x.ok)&&a.length>1){rec++;if(a[a.length-1].ok)recok++}}
+  const ok=L.filter(l=>l.ok),plan=L.filter(l=>l.decl===l.type).length;
+  return{shots:L.length,att:A.length,succ:ok.length,avg:ok.length?(ok.reduce((s,l)=>s+l.no,0)/ok.length).toFixed(2):'-',
+    first:pc(first,fs.length),early:pc(e1.filter(a=>a[0].ok).length,e1.length),late:pc(e2.filter(a=>a[0].ok).length,e2.length),
+    fix:pc(fix,miss),rec:pc(recok,rec),plan:pc(plan,L.length),req:REQ.filter(id=>S.best[id]).length,rs:reqStars(),
+    chal:CHAL.filter(id=>S.best[id]).map(id=>M.find(m=>m.id===id).name)}
+}
+function renderStats(){const t=stats(),g=S.goal===''?'ยังไม่ตั้ง':S.goal,cards=[
+  [`${t.rs}/15`,`ดาวภารกิจบังคับ (เป้าหมาย ${esc(g)})`],[`${t.req}/5`,'ชนิดของกราฟที่ทำภารกิจบังคับสำเร็จ'],
+  [t.first,'สร้างกราฟสำเร็จในครั้งแรก'],[`${t.early} → ${t.late}`,'สำเร็จครั้งแรก ช่วงแรก → ช่วงหลัง'],
+  [t.fix,'ไม่สำเร็จแล้วแก้ไขสำเร็จในครั้งถัดไป'],[t.rec,'ภารกิจที่ไม่สำเร็จแล้วกลับมาสำเร็จ'],
+  [t.avg,'จำนวนครั้งเฉลี่ยต่อภารกิจที่สำเร็จ'],[t.plan,'วางแผนเลือกชนิดของกราฟถูกต้อง']];
+  $('stats').innerHTML=cards.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}
+function report(){const tot=M.reduce((a,m)=>a+(S.best[m.id]||0),0),t=stats(),ch=CHAL.includes(S.chal)?M.find(m=>m.id===S.chal).name:'-';return `Conic Quest รายงานทีม: ${S.team||'ไม่ระบุชื่อทีม'}\nดาวรวม ${tot} จาก ${M.length*3}\nเป้าหมายภารกิจบังคับ ${S.goal===''?'-':S.goal} ดาว ได้จริง ${t.rs} ดาว (${S.goal===''?'-':t.rs>=+S.goal?'ถึงเป้าหมาย':'ยังไม่ถึงเป้าหมาย'})\nภารกิจบังคับสำเร็จ ${t.req}/5 ชนิด\nภารกิจท้าทายที่ตั้งใจทำ: ${ch} | สำเร็จ: ${t.chal.join(', ')||'-'}\n\nสรุปตัวเลข (ไม่รวมภารกิจฝึกพื้นฐาน)\nสร้างกราฟทั้งหมด ${t.shots} ครั้ง ใน ${t.att} รอบภารกิจ\nสร้างกราฟสำเร็จในครั้งแรก ${t.first}\nสำเร็จครั้งแรก ช่วงแรก ${t.early} → ช่วงหลัง ${t.late}\nไม่สำเร็จแล้วแก้ไขสำเร็จในครั้งถัดไป ${t.fix}\nภารกิจที่ไม่สำเร็จแล้วกลับมาสำเร็จ ${t.rec}\nจำนวนครั้งเฉลี่ยต่อภารกิจที่สำเร็จ ${t.avg}\nวางแผนเลือกชนิดของกราฟถูกต้อง ${t.plan}\n\n`+M.map(m=>`${m.name} (${TN[m.type]}): ${'★'.repeat(S.best[m.id]||0)||'-'}`).join('\n')+'\n\nบันทึกการสร้างกราฟ (ล่าสุดอยู่บน)\n'+S.log.map(l=>`${l.ts} | ${l.name} | วางแผน: ${TN[l.decl]} | ${l.eq} | ${plain(l.msg)}`).join('\n')}
+
+function tab(n,focus){n=Math.min(5,Math.max(1,+n||1));S.tab=n;save();
+  for(let i=1;i<=5;i++){const on=i===n,b=$('tb'+i);$('t'+i).hidden=!on;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1}
+  if(focus)$('tb'+n).focus();$('tb'+n).scrollIntoView({block:'nearest',inline:'nearest'});if(n===2)requestAnimationFrame(size);if(n===5)renderStats();window.scrollTo({top:0})}
+document.querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)tab(b.dataset.t)});
+document.querySelector('[role=tablist]').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();tab((S.tab+k+4)%5+1,true)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();tab(e.key==='Home'?1:5,true)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='demo'){tab(2);open('w1')}else if(g==='chal'){tab(2);open(CHAL.includes(S.chal)?S.chal:CHAL[0]);if(!S.unlocked){const f=$('ucode');if(f){$('umsg').textContent='ภารกิจท้าทายเปิดเมื่อครูปลดล็อก';f.focus()}}}else if(g==='ref'){tab(1);const k=document.querySelector('[data-k=parabola]');if(k)k.click();const r=document.querySelector('[data-m=ref]');if(r)r.click();document.getElementById('defs').scrollIntoView({block:'start'})}else tab(g)});
+$('showans').addEventListener('click',()=>{const a=document.querySelectorAll('#t1 .ans'),hide=!a[0].hidden;a.forEach(x=>x.hidden=hide);$('showans').textContent=hide?'แสดงเฉลย':'ซ่อนเฉลย'});
+$('chal').innerHTML='<option value="">ยังไม่เลือก</option>'+CHAL.map(id=>{const m=M.find(x=>x.id===id);return `<option value="${id}">${esc(m.name)}</option>`}).join('');
+$('goal').addEventListener('input',e=>{const v=e.target.value.trim();S.goal=v===''?'':String(Math.min(15,Math.max(0,Math.round(+v)||0)));save();renderList()});
+$('chal').addEventListener('change',e=>{S.chal=e.target.value;save()});
+function renderReal(){$('reallist').innerHTML=S.unlocked?[...REQ,...CHAL].map(id=>{const m=M.find(x=>x.id===id);return `<div style="--c:var(--c-${m.type})"><b>${esc(m.name)}</b> <span class="tag">${TN[m.type]}</span><p>${rich(m.real)}</p></div>`}).join(''):'<p style="color:var(--muted)">แสดงเมื่อครูเปิดภารกิจในคาบเรียน</p>'}
+function start(d){
+  if(d&&d.S)S=Object.assign(S,d.S);else{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}}
+  renderReal();$('team').value=S.team||'';$('goal').value=S.goal??'';$('chal').value=S.chal||'';readCol();keypad(!S.kpOff);open(S.cur);renderLog();renderStats();tab(S.tab||1);
+  const ro=new ResizeObserver(size);ro.observe($('fig'));
+  const mo=new MutationObserver(()=>{readCol();draw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCol();draw()});
+  if(document.fonts)document.fonts.ready.then(()=>draw());
+}
+function tryUnlock(){const f=$('ucode'),v=(f.value||'').trim();if(UNLOCK(v)){S.unlocked=true;save();renderList();renderReal();const r=REQ.find(id=>!S.best[id])||REQ[0];open(r);note('',`<p><b>เปิดภารกิจบังคับและภารกิจท้าทายแล้ว</b> เริ่มจากภารกิจบังคับได้เลย</p>`)}else{f.value='';f.focus();$('umsg').textContent=v?'รหัสไม่ถูกต้อง':'กรอกรหัสครูก่อน'}}
+$('mlist').addEventListener('click',e=>{if(e.target.closest('#ubtn')){tryUnlock();return}const b=e.target.closest('.m');if(!b)return;const m=M.find(x=>x.id===b.dataset.id);if(m&&LK(m)){$('umsg').textContent='ภารกิจนี้ครูจะเปิดให้ในคาบเรียน';$('ucode').focus({preventScroll:true});return}open(b.dataset.id)});
+$('mlist').addEventListener('keydown',e=>{if(e.target.id==='ucode'&&e.key==='Enter'){e.preventDefault();tryUnlock()}});
+$('shoot').addEventListener('submit',fire);
+$('retry').addEventListener('click',()=>open(cur.m.id,true));
+$('reroll').addEventListener('click',()=>open(cur.m.id));
+$('team').addEventListener('input',e=>{S.team=e.target.value.trim();save()});
+$('copy').addEventListener('click',()=>{const t=report(),box=$('repbox');box.value=t;const show=()=>{box.hidden=false;box.focus();box.select()};try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent='คัดลอกรายงานทีม',1800)},show)}catch(e){show()}});
+$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!wipeArm){wipeArm=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง';setTimeout(()=>{wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด'},3000);return}wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด';S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:5};save();$('team').value='';$('goal').value='';$('chal').value='';$('repbox').hidden=true;open('w1');renderReal();renderLog();renderStats()});
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+(()=>{
+const svg=document.getElementById('dsvg');if(!svg)return;
+const SC=46,OX=400,OY=230,XM=8.6,YM=4.9;
+const X=x=>(OX+x*SC).toFixed(1),Y=y=>(OY-y*SC).toFixed(1);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f2=v=>v.toFixed(2),dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const ch=Math.cosh,sh=Math.sinh,PI2=2*Math.PI;
+const HA=2,HB=2.4,HC=Math.sqrt(HA*HA+HB*HB);
+const K={
+ circle:{name:'วงกลม',v:'--c-circle',
+  def:'วงกลม คือ เซตของจุดทุกจุดบนระนาบที่อยู่ห่างจากจุดคงที่จุดหนึ่งเป็นระยะทางเท่ากัน จุดคงที่นี้เรียกว่า <b>จุดศูนย์กลาง</b> และระยะทางที่เท่ากันเรียกว่า <b>รัศมี</b>',
+  ref:'แสงหรือเสียงที่ออกจาก<b>จุดศูนย์กลาง</b> เมื่อกระทบวงกลมจะสะท้อนกลับมาที่จุดศูนย์กลางเสมอ เพราะรัศมีตั้งฉากกับเส้นสัมผัสวงกลมทุกจุด',
+  eq:'x² + y² = 16  (r = 4)',
+  pt:s=>[4*Math.cos(PI2*s),4*Math.sin(PI2*s)],n:p=>[p[0],p[1]],
+  rays:[0,45,90,135,180,225,270,315].map(a=>a/360),src:()=>[0,0],to:()=>[0,0]},
+ parabola:{name:'พาราโบลา',v:'--c-parabola',
+  def:'พาราโบลา คือ เซตของจุดทุกจุดบนระนาบที่อยู่ห่างจากจุดคงที่จุดหนึ่งและเส้นตรงที่ตรึงอยู่เส้นหนึ่งเป็นระยะทางเท่ากัน จุดคงที่นี้เรียกว่า <b>โฟกัส</b> และเส้นตรงที่ตรึงอยู่เรียกว่า <b>ไดเรกตริกซ์</b>',
+  ref:'แสงหรือสัญญาณที่ออกจาก<b>โฟกัส</b> เมื่อกระทบพาราโบลาจะสะท้อนออกไปเป็นเส้นตรง<b>ขนานกับแกนสมมาตร</b> และในทางกลับกัน สัญญาณที่เข้ามาขนานกับแกนสมมาตรจะสะท้อนไปรวมกันที่โฟกัส จึงใช้ทำจานดาวเทียม ไฟฉาย และไฟหน้ารถ',
+  eq:'x² = 6(y + 3)  (c = 1.5)',
+  pt:s=>{const x=-6.6+13.2*s;return[x,-3+x*x/6]},n:p=>[-p[0]/3,1],
+  rays:[.12,.23,.34,.43,.57,.66,.77,.88],src:()=>[0,-1.5],to:null},
+ ellipse:{name:'วงรี',v:'--c-ellipse',
+  def:'วงรี คือ เซตของจุดทุกจุดบนระนาบซึ่งผลบวกของระยะทางจากจุดนั้นไปยังจุดคงที่สองจุดมีค่าคงตัว โดยค่าคงตัวนี้มากกว่าระยะห่างระหว่างจุดคงที่ทั้งสอง จุดคงที่ทั้งสองเรียกว่า <b>โฟกัส</b>',
+  ref:'แสงหรือเสียงที่ออกจาก<b>โฟกัสหนึ่ง</b> เมื่อกระทบวงรีจะสะท้อนไปรวมกันที่<b>อีกโฟกัสหนึ่ง</b> เช่น ห้องกระซิบรูปวงรี และเครื่องสลายนิ่วด้วยคลื่นกระแทก',
+  eq:'x²/36 + y²/12.96 = 1  (a = 6, c = 4.8)',
+  pt:s=>[6*Math.cos(PI2*s),3.6*Math.sin(PI2*s)],n:p=>[p[0]/36,p[1]/12.96],
+  rays:[.06,.16,.28,.4,.6,.72,.84,.94],src:()=>[-4.8,0],to:()=>[4.8,0]},
+ hyperbola:{name:'ไฮเพอร์โบลา',v:'--c-hyperbola',
+  def:'ไฮเพอร์โบลา คือ เซตของจุดทุกจุดบนระนาบซึ่งค่าสัมบูรณ์ของผลต่างของระยะทางจากจุดนั้นไปยังจุดคงที่สองจุดมีค่าคงตัว โดยค่าคงตัวนี้น้อยกว่าระยะห่างระหว่างจุดคงที่ทั้งสอง จุดคงที่ทั้งสองเรียกว่า <b>โฟกัส</b>',
+  ref:'แสงที่ออกจาก<b>โฟกัส F₂</b> เมื่อกระทบไฮเพอร์โบลาจะสะท้อนออกไปในแนวที่<b>เสมือนออกมาจากโฟกัส F₁</b> (เส้นประ) สมบัตินี้ใช้ในกล้องโทรทรรศน์แบบสะท้อนแสงบางชนิด',
+  eq:'x²/4 − y²/5.76 = 1  (a = 2, c ≈ 3.12)',
+  pt:s=>{const t=-1.45+5.8*(s<.5?s:s-.5),x=HA*ch(t),y=HB*sh(t);return s<.5?[x,y]:[-x,y]},
+  n:p=>[p[0]/(HA*HA),-p[1]/(HB*HB)],
+  rays:[.08,.16,.21,.29,.34,.42],src:()=>[HC,0],to:null}
+};
+let key='circle',mode='def',playing=!RM,clock=0,last=0;
+const el=id=>document.getElementById(id);
+const col=()=>`var(${K[key].v})`;
+function path(k,a,b,N){let d='',prev=null;for(let i=0;i<=N;i++){const s=a+(b-a)*i/N,p=k.pt(Math.min(s,.99999));const jump=prev&&dist(p,prev)>2;d+=(d===''||jump?'M':'L')+X(p[0])+' '+Y(p[1]);prev=p}return d}
+const line=(p,q,c,w,dash)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+const dot=(p,c,r=6)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r}" style="fill:${c}"/>`;
+const lab=(p,t,dx=10,dy=-10,c='var(--ink)',a='start')=>`<text x="${(+X(p[0])+dx).toFixed(1)}" y="${(+Y(p[1])+dy).toFixed(1)}" style="fill:${c}" text-anchor="${a}" class="dl">${t}</text>`;
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function grid(){let g='';for(let x=-8;x<=8;x++)g+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="460" style="stroke:var(--grid)"/>`;for(let y=-4;y<=4;y++)g+=`<line x1="0" y1="${Y(y)}" x2="800" y2="${Y(y)}" style="stroke:var(--grid)"/>`;
+ return g+`<line x1="0" y1="${Y(0)}" x2="800" y2="${Y(0)}" style="stroke:var(--axis)" stroke-width="1.5"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="460" style="stroke:var(--axis)" stroke-width="1.5"/>`}
+const G=grid();
+function toEdge(p,r){let t=1e9;if(r[0]>1e-9)t=Math.min(t,(XM-p[0])/r[0]);if(r[0]<-1e-9)t=Math.min(t,(-XM-p[0])/r[0]);if(r[1]>1e-9)t=Math.min(t,(YM-p[1])/r[1]);if(r[1]<-1e-9)t=Math.min(t,(-YM-p[1])/r[1]);return Math.max(0,t)}
+function reflect(k,src,P){let d=[P[0]-src[0],P[1]-src[1]];const L=Math.hypot(...d);d=[d[0]/L,d[1]/L];let n=k.n(P);const nl=Math.hypot(...n);n=[n[0]/nl,n[1]/nl];const dn=d[0]*n[0]+d[1]*n[1];return[d[0]-2*dn*n[0],d[1]-2*dn*n[1]]}
+function fixed(k){let g='';
+ if(key==='parabola'){g+=line([-XM,-4.5],[XM,-4.5],'var(--muted)',2.5);g+=lab([-8.4,-4.5],'ไดเรกตริกซ์ y = −4.5',0,-10,'var(--muted)');g+=line([0,-YM],[0,YM],'var(--muted)',1.5,'6 6');g+=lab([0,4.4],'แกนสมมาตร',10,0,'var(--muted)')}
+ if(key==='hyperbola'){const m=HB/HA;g+=line([-XM,-m*XM],[XM,m*XM],'var(--muted)',1.5,'6 6');g+=line([-XM,m*XM],[XM,-m*XM],'var(--muted)',1.5,'6 6');g+=lab([3.9,4.6],'เส้นกำกับ',8,4,'var(--muted)')}
+ return g}
+function foci(){const c='var(--ink)';
+ if(key==='circle')return dot([0,0],c,6)+lab([0,0],'C (จุดศูนย์กลาง)',10,22);
+ if(key==='parabola')return dot([0,-1.5],c,6)+lab([0,-1.5],'F (โฟกัส)',10,22);
+ if(key==='ellipse')return dot([-4.8,0],c,6)+dot([4.8,0],c,6)+lab([-4.8,0],'F₁',-8,22,c,'end')+lab([4.8,0],'F₂',8,22);
+ return dot([-HC,0],c,6)+dot([HC,0],c,6)+lab([-HC,0],'F₁',-8,22,c,'end')+lab([HC,0],'F₂',8,22)}
+function drawDef(T){const k=K[key],u=T/8,frac=Math.min(1,u),s=u%1,P=k.pt(s),c=col();
+ let g=G+fixed(k);if(u>=1)g+=`<path d="${path(k,0,1,360)}" style="stroke:${c}" stroke-width="4" fill="none" stroke-opacity=".9"/>`;
+ else if(frac>0)g+=`<path d="${path(k,0,frac,Math.max(2,Math.round(360*frac)))}" style="stroke:${c}" stroke-width="4" fill="none"/>`;
+ const a='var(--star)',b='var(--c-line)';let v='';
+ if(key==='circle'){g+=line([0,0],P,a,3.5);g+=lab(mid([0,0],P),'r',6,-6,a);v=`CP = ${f2(dist([0,0],P))} หน่วย<br>= r เท่ากันทุกตำแหน่งของ P`}
+ if(key==='parabola'){const F=[0,-1.5],D=[P[0],-4.5];g+=line(F,P,a,3.5)+line(P,D,b,3.5,'2 7')+dot(D,b,5)+lab(D,'D',8,20,b);g+=lab(mid(F,P),'PF',8,-6,a)+lab(mid(P,D),'PD',8,4,b);v=`PF = ${f2(dist(F,P))} หน่วย<br>PD = ${f2(dist(P,D))} หน่วย<br>PF = PD เสมอ`}
+ if(key==='ellipse'){const F1=[-4.8,0],F2=[4.8,0],d1=dist(P,F1),d2=dist(P,F2);g+=line(F1,P,a,3.5)+line(F2,P,b,3.5);v=`PF₁ + PF₂<br>= ${f2(d1)} + ${f2(d2)}<br>= ${f2(d1+d2)} = 2a (ค่าคงตัว)`}
+ if(key==='hyperbola'){const F1=[-HC,0],F2=[HC,0],d1=dist(P,F1),d2=dist(P,F2);g+=line(F1,P,a,3.5)+line(F2,P,b,3.5);v=`|PF₁ − PF₂|<br>= |${f2(d1)} − ${f2(d2)}|<br>= ${f2(Math.abs(d1-d2))} = 2a (ค่าคงตัว)`}
+ g+=foci()+`<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="9" style="fill:${c};stroke:var(--board)" stroke-width="3"/>`+lab(P,'P',12,-12);
+ return[g,v]}
+function drawRef(T){const k=K[key],c=col(),p=RM&&!playing?1:(T%4)/4,ph1=Math.min(1,p/.4),ph2=Math.max(0,Math.min(1,(p-.4)/.45));
+ let g=G+fixed(k)+`<path d="${path(k,0,1,360)}" style="stroke:${c}" stroke-width="4" fill="none"/>`;const ray='var(--star)',src=k.src();
+ for(const s of k.rays){const P=k.pt(s),A=[src[0]+(P[0]-src[0])*ph1,src[1]+(P[1]-src[1])*ph1];g+=line(src,A,ray,2.5);
+  if(ph2>0){const r=reflect(k,src,P),L=k.to?dist(P,k.to()):toEdge(P,r),B=[P[0]+r[0]*L*ph2,P[1]+r[1]*L*ph2];g+=line(P,B,ray,2.5);
+   if(key==='hyperbola')g+=line([-HC,0],P,'var(--muted)',1.5,'4 6')}
+  if(ph1>=1)g+=dot(P,ray,4)}
+ g+=foci();
+ const v={circle:'ทุกเส้นสะท้อนกลับเข้าหา C',parabola:'ทุกเส้นสะท้อนออกไป<br>ขนานกับแกนสมมาตร',ellipse:'ทุกเส้นจาก F₁<br>สะท้อนไปรวมที่ F₂',hyperbola:'แนวสะท้อนต่อย้อนกลับ<br>ไปพบกันที่ F₁'}[key];
+ return[g,v]}
+function render(){const [g,v]=mode==='def'?drawDef(clock):drawRef(clock);svg.innerHTML=g;el('dval').innerHTML=v}
+function setText(){const k=K[key];el('dname').textContent=k.name+(mode==='def'?' · นิยาม':' · สมบัติการสะท้อน');el('dname').style.color=col();
+ el('dtext').innerHTML=mode==='def'?k.def:k.ref;el('deq').textContent='ตัวอย่างในภาพ: '+k.eq;
+ svg.setAttribute('aria-label',k.name+': '+el('dtext').textContent);
+ document.querySelectorAll('#defs [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key));
+ document.querySelectorAll('#defs [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ el('dplay').textContent=playing?'หยุดชั่วคราว':'เล่น'}
+function restart(){clock=RM&&!playing?(mode==='def'?8.6:4):0;setText();render()}
+document.getElementById('defs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){key=b.dataset.k;restart()}else if(b.dataset.m){mode=b.dataset.m;restart()}
+ else if(b.id==='dplay'){playing=!playing;setText()}else if(b.id==='dagain'){playing=true;clock=0;setText();render()}});
+function loop(t){const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+ if(playing&&!document.getElementById('t1').hidden){clock+=dt;render()}requestAnimationFrame(loop)}
+restart();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
