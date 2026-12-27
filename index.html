@@ -456,20 +456,36 @@ function describe(i){
   return `ไฮเพอร์โบลา จุดศูนย์กลาง ${PN(i.h,i.k)} a = ${nf(i.a)}, b = ${nf(i.b)} โฟกัส ${PN(...i.f[0])} และ ${PN(...i.f[1])} เส้นกำกับมีความชัน ±${nf(i.s)}`;
 }
 function trace(G){
-  const nx=400,ny=280,dx=(XMAX-XMIN)/nx,dy=(YMAX-YMIN)/ny,v=new Float64Array((nx+1)*(ny+1)),seg=[];
+  const nx=400,ny=280,dx=(XMAX-XMIN)/nx,dy=(YMAX-YMIN)/ny,v=new Float64Array((nx+1)*(ny+1)),seg=[],E=seg.ids=[];
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)v[j*(nx+1)+i]=G(XMIN+i*dx,YMIN+j*dy);
-  const p=[],ed=(u,w,xa,ya,xb,yb)=>{if((u<0)!==(w<0)){const t=u/(u-w);p.push(xa+t*(xb-xa),ya+t*(yb-ya))}};
+  const p=[],q=[],ed=(u,w,xa,ya,xb,yb,id)=>{if((u<0)!==(w<0)){const t=u/(u-w);p.push(xa+t*(xb-xa),ya+t*(yb-ya));q.push(id)}},hz=(i,j)=>2*(j*(nx+1)+i),vt=(i,j)=>hz(i,j)+1;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const a=v[j*(nx+1)+i],b=v[j*(nx+1)+i+1],c=v[(j+1)*(nx+1)+i+1],d=v[(j+1)*(nx+1)+i];
     if(!Number.isFinite(a+b+c+d))continue;
-    const x0=XMIN+i*dx,y0=YMIN+j*dy,x1=x0+dx,y1=y0+dy;p.length=0;
-    ed(a,b,x0,y0,x1,y0);ed(b,c,x1,y0,x1,y1);ed(c,d,x1,y1,x0,y1);ed(d,a,x0,y1,x0,y0);
-    if(p.length>=4)seg.push(...p.slice(0,p.length>=8?8:4));}
+    const x0=XMIN+i*dx,y0=YMIN+j*dy,x1=x0+dx,y1=y0+dy;p.length=q.length=0;
+    ed(a,b,x0,y0,x1,y0,hz(i,j));ed(b,c,x1,y0,x1,y1,vt(i+1,j));ed(c,d,x1,y1,x0,y1,hz(i,j+1));ed(d,a,x0,y1,x0,y0,vt(i,j));
+    if(p.length>=4){const n=p.length>=8?8:4;seg.push(...p.slice(0,n));E.push(...q.slice(0,n/2))}}
   return seg;
 }
+// เรียงชิ้นส่วนของกราฟให้ต่อเนื่อง เพื่อให้จุดเคลื่อนที่ไปตามเส้นกราฟ (ไฮเพอร์โบลาได้ 2 กิ่ง วาดพร้อมกัน)
+function tracks(seg,targets){
+  const E=seg.ids,n=E.length/2,at=new Map(),used=new Uint8Array(n),out=[];
+  E.forEach((e,k)=>{const a=at.get(e);a?a.push(k>>1):at.set(e,[k>>1])});
+  const pt=k=>[seg[2*k],seg[2*k+1]],walk=k=>{const r=[];for(;;){r.push(pt(k));const nx=at.get(E[k]).find(i=>!used[i]);if(nx===undefined)return r;used[nx]=1;k=E[2*nx]===E[k]?2*nx+1:2*nx}};
+  for(let i=0;i<n;i++){if(used[i])continue;used[i]=1;
+    const f=walk(2*i+1),closed=E[2*i]===undefined?false:at.get(E[2*i]).length>1&&Math.hypot(f[f.length-1][0]-seg[4*i],f[f.length-1][1]-seg[4*i+1])<1e-6&&f.length>2;
+    let c=closed?f:[...walk(2*i).reverse(),...f];
+    if(closed){let b=0,bd=-1;c.forEach((p,j)=>{const d=Math.min(99,...targets.map(t=>Math.hypot(p[0]-t[0],p[1]-t[1])));if(d>bd+1e-6){bd=d;b=j}});c=[...c.slice(b),...c.slice(0,b+1)]}
+    else{const a=c[0],z=c[c.length-1];if(Math.abs(a[0]-z[0])>.2?a[0]>z[0]:a[1]<z[1])c.reverse()}
+    const L=[0];for(let j=1;j<c.length;j++)L.push(L[j-1]+Math.hypot(c[j][0]-c[j-1][0],c[j][1]-c[j-1][1]));
+    out.push({c,L,len:L[L.length-1]})}
+  return out;
+}
+// สัดส่วนของเส้นทาง (0 ถึง 1) ที่จุดเคลื่อนที่ไปถึงจุดเป้าหมาย
+function reach(tr,t){let best=Infinity,at=1;for(const k of tr)k.c.forEach((p,j)=>{const d=Math.hypot(p[0]-t[0],p[1]-t[1]);if(d<best){best=d;at=k.len?k.L[j]/k.len:0}});return at}
 function minDist(seg,px,py){let best=Infinity;for(let i=0;i<seg.length;i+=4){const ax=seg[i],ay=seg[i+1],bx=seg[i+2],by=seg[i+3],vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy;let t=L?((px-ax)*vx+(py-ay)*vy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*vx-px,ay+t*vy-py);if(d<best)best=d}return best}
 
-let S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:1},cur=null,col={},W=0,H=0,u=1,anim=0,wipeArm=0;
+let S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:1},cur=null,col={},W=0,H=0,u=1,anim=0,wipeArm=0,PR=1,pend=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cv=$('cv'),ctx=cv.getContext('2d');
 const sx=x=>(x-XMIN)*u,sy=y=>(YMAX-y)*u;
@@ -506,7 +522,7 @@ function ob(o,n){const[x,y,r,k='rock']=o,X=sx(x),Y=sy(y),R=r*u;
   ctx.restore()}
 function seed(x,y,bad){const X=sx(x),Y=sy(y);ctx.fillStyle=col.seed;ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(X+6,Y-8,6,3,-.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(X-5,Y-9,5,2.5,.7,0,7);ctx.fill();if(bad){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,11,0,7);ctx.stroke()}label(P(x,y),X+10,Y+12)}
 function lineRef(r){ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle=col.axis;ctx.lineWidth=2;ctx.beginPath();if(r.b){ctx.moveTo(sx(XMIN),sy((-r.a*XMIN-r.c)/r.b));ctx.lineTo(sx(XMAX),sy((-r.a*XMAX-r.c)/r.b))}else{ctx.moveTo(sx(-r.c/r.a),0);ctx.lineTo(sx(-r.c/r.a),H)}ctx.stroke();ctx.restore();if(r.label&&r.b){const x=XMAX-2.6,y=(-r.a*x-r.c)/r.b;if(y>YMIN&&y<YMAX)label(r.label,sx(x),sy(y)-14,'center');else{const yy=YMAX-1,xx=(-r.b*yy-r.c)/r.a;label(r.label,sx(xx)+8,sy(yy))}}}
-function draw(prog=1){
+function draw(prog=PR){
   if(!W||!cur)return;const m=cur.m,last=cur.shots[cur.shots.length-1];
   ctx.clearRect(0,0,W,H);ctx.fillStyle=col.board;ctx.fillRect(0,0,W,H);scene(m.scene);
   ctx.lineWidth=1;ctx.strokeStyle=col.grid;ctx.beginPath();
@@ -520,28 +536,35 @@ function draw(prog=1){
   (m.obstacles||[]).forEach((o,n)=>ob(o,n+1));
   ctx.lineCap='round';ctx.lineJoin='round';
   cur.shots.forEach((s,n)=>{const isLast=n===cur.shots.length-1;ctx.save();ctx.globalAlpha=isLast?1:.3;ctx.strokeStyle=col[s.info.t];ctx.lineWidth=isLast?3.5:2;
-    if(isLast&&prog<1){ctx.beginPath();ctx.rect(0,0,W*prog,H);ctx.clip()}
-    ctx.beginPath();for(let i=0;i<s.seg.length;i+=4){ctx.moveTo(sx(s.seg[i]),sy(s.seg[i+1]));ctx.lineTo(sx(s.seg[i+2]),sy(s.seg[i+3]))}ctx.stroke();ctx.restore();
-    if(isLast&&prog<1){ctx.fillStyle=col[s.info.t];ctx.globalAlpha=.25;ctx.fillRect(W*prog-3,0,6,H);ctx.globalAlpha=1}});
+    if(isLast&&prog<1){const D=[];
+      for(const k of s.tr){const g=k.len*prog;ctx.beginPath();ctx.moveTo(sx(k.c[0][0]),sy(k.c[0][1]));let j=1;for(;j<k.c.length&&k.L[j]<=g;j++)ctx.lineTo(sx(k.c[j][0]),sy(k.c[j][1]));
+        let[x,y]=k.c[j-1];if(j<k.c.length){const f=(g-k.L[j-1])/((k.L[j]-k.L[j-1])||1);x+=f*(k.c[j][0]-x);y+=f*(k.c[j][1]-y);ctx.lineTo(sx(x),sy(y))}ctx.stroke();D.push([sx(x),sy(y)])}
+      ctx.fillStyle=col[s.info.t];for(const[X,Y]of D){ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(X,Y,15,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+      ctx.restore();return}
+    ctx.beginPath();for(let i=0;i<s.seg.length;i+=4){ctx.moveTo(sx(s.seg[i]),sy(s.seg[i+1]));ctx.lineTo(sx(s.seg[i+2]),sy(s.seg[i+3]))}ctx.stroke();ctx.restore()});
   if(last&&prog>=1){const i=last.info,pts=i.t==='circle'?[[i.h,i.k]]:i.t==='parabola'?[[i.vx,i.vy],[i.fx,i.fy]]:i.f?[[i.h,i.k],...i.f]:[];ctx.strokeStyle=col[i.t];ctx.lineWidth=2;for(const[x,y]of pts){const X=sx(x),Y=sy(y);ctx.beginPath();ctx.moveTo(X-5,Y-5);ctx.lineTo(X+5,Y+5);ctx.moveTo(X+5,Y-5);ctx.lineTo(X-5,Y+5);ctx.stroke()}}
   (m.enclose||[]).forEach((e,j)=>seed(e[0],e[1],last&&prog>=1&&!last.inn[j]));
   for(const r of m.refs||[])if(r.k==='pt'){const X=sx(r.x),Y=sy(r.y);if(r.sun){ctx.strokeStyle=col.sun;ctx.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*11,Y+Math.sin(a)*11);ctx.lineTo(X+Math.cos(a)*15,Y+Math.sin(a)*15);ctx.stroke()}ctx.fillStyle=col.sun;ctx.beginPath();ctx.arc(X,Y,8,0,7);ctx.fill()}else{ctx.fillStyle=col.board;ctx.strokeStyle=col.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(X,Y,2.5,0,7);ctx.fill()}label(r.label+P(r.x,r.y),X+12,Y+15)}
-  (m.targets||[]).forEach((t,j)=>{const X=sx(t[0]),Y=sy(t[1]),hit=last&&prog>=1&&last.hit[j];star(X,Y,12,cur.done||hit?col.ok:col.sun);if(last&&prog>=1&&!hit&&!cur.done){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,17,0,7);ctx.stroke()}label(t[2]+P(t[0],t[1]),X+15,Y-14)});
+  (m.targets||[]).forEach((t,j)=>{const X=sx(t[0]),Y=sy(t[1]),hit=last&&last.hit[j]&&prog>=last.at[j];star(X,Y,12,hit?col.ok:col.sun);if(hit&&prog<1){const a=(prog-last.at[j])*last.ms/600;if(a<1){ctx.save();ctx.globalAlpha=1-a;ctx.strokeStyle=col.ok;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,12+22*a,0,7);ctx.stroke();ctx.restore()}}if(last&&prog>=1&&!hit&&!cur.done){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,17,0,7);ctx.stroke()}label(t[2]+P(t[0],t[1]),X+15,Y-14)});
 }
-function animate(){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(1);const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/700);draw(p);if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+// วาดกราฟทีละส่วน แล้วจึงเรียก pend เพื่อแสดงผลวิเคราะห์เมื่อกราฟครบ
+function animate(){cancelAnimationFrame(anim);const end=()=>{PR=1;const f=pend;pend=null;draw();if(f)f()},s=cur.shots[cur.shots.length-1];
+  if(!s.tr.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
+  const t0=performance.now(),step=t=>{PR=Math.max(0,Math.min(1,(t-t0)/s.ms));if(PR>=1)return end();draw();anim=requestAnimationFrame(step)};PR=0;draw();anim=requestAnimationFrame(step)}
 
 const conds=m=>[...(m.targets&&m.targets.length?['กราฟต้องผ่านจุดเป้าหมาย ★ ทุกจุด']:[]),...(m.enclose?['ต้นกล้าทุกต้นต้องอยู่บนกราฟหรือภายในบริเวณที่กราฟล้อม']:[]),...(m.cond?[m.cond]:[]),...(m.obstacles&&m.obstacles.length?[`ห้ามให้กราฟชน${thaiList(obKinds(m).map(k=>OB[k][0]))}`]:[]),'มีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว'];
 function reqStars(){return REQ.reduce((a,id)=>a+(S.best[id]||0),0)}
 function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>เริ่มที่นี่: โจทย์ฝึกพื้นฐาน <small>ครูแนะนำวิธีใช้งานเกม · บอกชนิดของกราฟ สุ่มโจทย์ใหม่ได้ ไม่นับดาวและสถิติ</small></h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ <small>ขั้นสำรวจและค้นหา · ไม่บอกชนิดของกราฟ</small></h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย <small>ขั้นขยายความรู้</small></h3>${G(CHAL)}${EX.length?G(EX):''}</div>`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}${EX.length?G(EX):''}</div>`}`;$('total').textContent=M.reduce((a,m)=>a+(S.best[m.id]||0),0)}
 function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags"><span class="tag ty">${h?'ชนิดของกราฟ: วิเคราะห์จากเงื่อนไขของโจทย์':TN[m.type]}</span><span class="tag">${LV[m.lv]}</span>${m.scene?`<span class="tag">สถานที่: ${SC[m.scene]}</span>`:''}</div><h2>${esc(m.name)}</h2><p>${rich(m.story)}</p><ul class="cond">${conds(m).map(x=>`<li>${rich(x)}</li>`).join('')}</ul>${h?'<p class="real"><b>ในชีวิตจริง</b> แสดงเมื่อทำภารกิจนี้สำเร็จ</p>':`<p class="real"><b>ในชีวิตจริง</b> ${rich(m.real)}</p>`}`;const ok=obKinds(m);$('obleg').textContent=ok.length?`สิ่งกีดขวาง: ${thaiList(ok.map(k=>OB[k][0]))}`:'';$('reroll').hidden=!m.gen}
-function renderAmmo(){$('ammo').innerHTML=[0,1,2].map(i=>`<span class="${i<cur.ammo?'full':''}"></span>`).join('')+`<small>โอกาส ${cur.ammo}/${AMMO}</small>`;$('fire').disabled=cur.done||cur.ammo<=0}
-function flash(ok,html){const f=$('flash'),fg=$('fig');f.className='flash '+(ok?'ok':'bad');f.innerHTML=html;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{f.hidden=true},7000);const r=fg.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function renderAmmo(){$('ammo').innerHTML=[0,1,2].map(i=>`<span class="${i<cur.ammo?'full':''}"></span>`).join('')+`<small>โอกาส ${cur.ammo}/${AMMO}</small>`;$('fire').disabled=!!pend||cur.done||cur.ammo<=0}
+function flash(ok,html){const f=$('flash');f.className='flash '+(ok?'ok':'bad');f.innerHTML=html;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{f.hidden=true},7000);showFig()}
+function showFig(){const fg=$('fig'),r=fg.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function note(kind,html){const r=$('result');r.className='result'+(kind?' '+kind:'');r.innerHTML=html}
 function renderLog(){const L=S.log.slice(0,60);$('logb').innerHTML=L.length?L.map(l=>`<tr><td class="t">${esc(l.ts)}</td><td>${esc(l.name)}</td><td>${esc(TN[l.decl]||'-')}</td><td class="eq">${esc(l.eq)}</td><td class="${l.ok?'okc':'badc'}">${rich(l.msg)}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีการสร้างกราฟ เลือกภารกิจแล้วลองสร้างกราฟครั้งแรก</td></tr>'}
-function open(id,keep){$('flash').hidden=true;let base=M.find(x=>x.id===id)||M[0];if(LK(base))base=M.find(x=>x.id==='w1');cur={m:keep&&cur&&cur.m.id===id?cur.m:Object.assign({},base,base.gen?base.gen():{}),ammo:AMMO,shots:[],done:false,at:Date.now().toString(36)};S.cur=base.id;save();$('ctype').value='';$('eq').value='';preview();renderList();renderCard();renderAmmo();note('',`<p>${S.best[base.id]?`ภารกิจนี้เคยทำได้ ${'★'.repeat(S.best[base.id])} แล้ว ลองทำให้ได้ดาวมากขึ้น`:'อ่านโจทย์ แล้วเขียนสมการลงกระดาษก่อน จากนั้นเลือกชนิดของกราฟ พิมพ์สมการ และกดสร้างกราฟ'}</p>`);draw()}
+function open(id,keep){cancelAnimationFrame(anim);PR=1;if(pend){pend=null;renderLog();renderStats()}$('flash').hidden=true;let base=M.find(x=>x.id===id)||M[0];if(LK(base))base=M.find(x=>x.id==='w1');cur={m:keep&&cur&&cur.m.id===id?cur.m:Object.assign({},base,base.gen?base.gen():{}),ammo:AMMO,shots:[],done:false,at:Date.now().toString(36)};S.cur=base.id;save();$('ctype').value='';$('eq').value='';preview();renderList();renderCard();renderAmmo();note('',`<p>${S.best[base.id]?`ภารกิจนี้เคยทำได้ ${'★'.repeat(S.best[base.id])} แล้ว ลองทำให้ได้ดาวมากขึ้น`:'อ่านโจทย์ แล้วเขียนสมการลงกระดาษก่อน จากนั้นเลือกชนิดของกราฟ พิมพ์สมการ และกดสร้างกราฟ'}</p>`);draw()}
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function fire(ev){
-  ev.preventDefault();if(cur.done||cur.ammo<=0)return;
+  ev.preventDefault();if(pend||cur.done||cur.ammo<=0)return;
   const decl=$('ctype').value,src=$('eq').value.trim(),m=cur.m;
   if(!decl)return note('bad','<p class="rt">ยังไม่ได้วางแผน</p><p>เลือกชนิดของกราฟที่จะใช้ก่อนสร้างกราฟ ยังไม่เสียโอกาส</p>');
   if(!src)return note('bad','<p class="rt">ยังไม่มีสมการ</p><p>พิมพ์สมการก่อนสร้างกราฟ ยังไม่เสียโอกาส</p>');
@@ -558,13 +581,16 @@ function fire(ev){
   if(!seg.length)why.push('กราฟอยู่นอกกระดานทั้งหมด');
   if(!why.length&&m.need){const w=m.need(info);if(w)why.push(w)}
   const ok=!why.length,no=AMMO-cur.ammo,stars=ok?4-no:0;
-  cur.shots.push({seg,info,hit,inn});
+  const tr=tracks(seg,m.targets||[]);
+  cur.shots.push({seg,info,hit,inn,tr,at:(m.targets||[]).map(t=>reach(tr,t)),ms:Math.min(4500,Math.max(2500,160*Math.max(0,...tr.map(k=>k.len))))});
   if(ok){cur.done=true;S.best[m.id]=Math.max(S.best[m.id]||0,stars)}
   S.log.unshift({ts:now(),id:m.id,lv:m.lv,at:cur.at,no,type:m.type,name:m.name,decl,eq:src,ok,msg:ok?`สำเร็จครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:why[0]});S.log=S.log.slice(0,300);save();
   const an=`<p><b>ระบบวิเคราะห์สมการ:</b> ${rich(describe(info))}</p>`;
+  pend=()=>{
   if(ok)note('ok',`<p class="rt">สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}</p>${an}<p>ขั้นตรวจสอบ: อธิบายให้เพื่อนอีกทีมฟังว่าค่าแต่ละค่าในสมการมาจากไหน</p>`);
   else note('bad',`<p class="rt">ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง</p><ul>${why.map(w=>`<li>${rich(w)}</li>`).join('')}</ul>${an}${cur.ammo?'':'<p>ใช้โอกาสครบแล้ว กด "เริ่มภารกิจใหม่" และทบทวนขั้นวางแผนก่อนสร้างกราฟ</p>'}`);
-  renderAmmo();renderList();if(ok)renderCard();renderLog();renderStats();animate();flash(ok,ok?`สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:`ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง<small>${esc(plain(why[0]))} · แตะเพื่อดูรายละเอียด</small>`);
+  renderAmmo();renderList();if(ok)renderCard();renderLog();renderStats();flash(ok,ok?`สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:`ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง<small>${esc(plain(why[0]))} · แตะเพื่อดูรายละเอียด</small>`);};
+  $('flash').hidden=true;note('','<p><b>กำลังสร้างกราฟ</b> สังเกตว่ากราฟผ่านจุดเป้าหมายครบทุกจุดหรือไม่</p>');renderAmmo();showFig();animate();
 }
 const KEYS=[{t:'x'},{t:'y'},{t:'a²',v:'^2',c:'sq'},{t:'aⁿ',v:'^',c:'sq'},{t:'('},{t:')'},
  {t:'7'},{t:'8'},{t:'9'},{t:'÷',v:'/',c:'op'},{t:'(x−h)²',v:'(x-)^2',c:'tp',k:3},{t:'(y−k)²',v:'(y-)^2',c:'tp',k:3},
