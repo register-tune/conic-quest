@@ -236,12 +236,6 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <div class="team"><label for="team">ทีม</label><input id="team" maxlength="24" placeholder="ชื่อทีม" autocomplete="off"><div class="total"><span id="total">0</span>★<small>ดาวรวม</small></div></div>
 </header>
 <nav class="steps" aria-label="ขั้นตอนการเรียนรู้ 5E"><div role="tablist" aria-label="ขั้นตอนการเรียนรู้ 5E"><button class="st" role="tab" id="tb1" data-t="1" aria-controls="t1" aria-selected="false" tabindex="-1" type="button"><b>1</b><span>สร้างความสนใจ</span><small>Engage</small></button><button class="st" role="tab" id="tb2" data-t="2" aria-controls="t2" aria-selected="false" tabindex="-1" type="button"><b>2</b><span>สำรวจและค้นหา</span><small>Explore</small></button><button class="st" role="tab" id="tb3" data-t="3" aria-controls="t3" aria-selected="false" tabindex="-1" type="button"><b>3</b><span>อธิบายและลงข้อสรุป</span><small>Explain</small></button><button class="st" role="tab" id="tb4" data-t="4" aria-controls="t4" aria-selected="false" tabindex="-1" type="button"><b>4</b><span>ขยายความรู้</span><small>Elaborate</small></button><button class="st" role="tab" id="tb5" data-t="5" aria-controls="t5" aria-selected="false" tabindex="-1" type="button"><b>5</b><span>ประเมินผล</span><small>Evaluate</small></button></div></nav><section id="t1" class="tab page" role="tabpanel" aria-labelledby="tb1" hidden>
- <div class="box"><span class="tag">ขั้นที่ 1 สร้างความสนใจ (Engage)</span>
-  <h2>ภารกิจวันนี้: สร้างกราฟภาคตัดกรวยให้ผ่านจุดเป้าหมายในสถานการณ์จริง</h2>
-  <p>แต่ละทีมได้รับภารกิจจากชีวิตจริง เช่น เดินสายไฟ ตั้งเสาสัญญาณ วิถีลูกบาสเกตบอล ต้องเขียนสมการให้กราฟผ่านจุดเป้าหมาย ★ ทุกจุดโดยไม่ชนสิ่งกีดขวาง</p>
-  <h3>วงจร 4 ขั้นของทุกภารกิจ</h3>
-  <div class="flow"><span>1. วางแผน วิเคราะห์เงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟ</span><i>→</i><span>2. เขียนสมการลงใบภารกิจ</span><i>→</i><span>3. พิมพ์และสร้างกราฟ</span><i>→</i><span>4. อ่านผลวิเคราะห์ แล้วปรับแก้</span><i>↺</i></div>
- </div>
  <div class="box" id="defs">
   <div class="defs-head"><h3>ทบทวนนิยามภาคตัดกรวย</h3>
    <div class="seg" role="group" aria-label="เลือกภาคตัดกรวย"><button type="button" data-k="circle" style="--c:var(--c-circle)">วงกลม</button><button type="button" data-k="parabola" style="--c:var(--c-parabola)">พาราโบลา</button><button type="button" data-k="ellipse" style="--c:var(--c-ellipse)">วงรี</button><button type="button" data-k="hyperbola" style="--c:var(--c-hyperbola)">ไฮเพอร์โบลา</button></div>
@@ -250,13 +244,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <div class="defs-body">
    <svg id="dsvg" viewBox="0 0 800 460" role="img" aria-label="ภาพเคลื่อนไหวนิยามภาคตัดกรวย"></svg>
    <div><p class="dname" id="dname"></p><p id="dtext"></p><p class="dval" id="dval"></p><p class="deq" id="deq"></p>
-    <div class="dbtns"><button class="btn" type="button" id="dplay">หยุดชั่วคราว</button><button class="btn" type="button" id="dagain">เล่นใหม่</button></div>
-    <p class="note">สังเกตจุด P ที่เคลื่อนที่ ระยะทางใดเปลี่ยน และค่าใดคงตัวเสมอ</p></div>
+    <div class="dbtns"><button class="btn" type="button" id="dplay">หยุดชั่วคราว</button><button class="btn" type="button" id="dagain">เล่นใหม่</button></div></div>
   </div>
  </div>
 
  <div class="box"><h3>ตรวจสอบความพร้อม: สมการนี้เป็นภาคตัดกรวยชนิดใด</h3>
-  <p>ชูนิ้วตอบพร้อมกันทีละข้อ</p>
   <div class="chips"><span style="--c:var(--c-circle)">1 วงกลม</span><span style="--c:var(--c-parabola)">2 พาราโบลา</span><span style="--c:var(--c-ellipse)">3 วงรี</span><span style="--c:var(--c-hyperbola)">4 ไฮเพอร์โบลา</span></div>
   <div class="big">
    <div class="qeq"><b>ข้อ 1</b><span class="m2"><span class="fr"><span><i>x</i><sup>2</sup></span><span>25</span></span> + <span class="fr"><span><i>y</i><sup>2</sup></span><span>9</span></span> = 1</span><span class="ans" hidden>3 วงรี (พจน์กำลังสองบวกกัน ตัวส่วนไม่เท่ากัน)</span></div>
@@ -264,114 +256,63 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
    <div class="qeq"><b>ข้อ 3</b><span class="m2"><span class="fr"><span><i>y</i><sup>2</sup></span><span>4</span></span> − <span class="fr"><span><i>x</i><sup>2</sup></span><span>16</span></span> = 1</span><span class="ans" hidden>4 ไฮเพอร์โบลา (พจน์กำลังสองมีเครื่องหมายต่างกัน)</span></div>
   </div>
   <button class="btn" type="button" id="showans">แสดงเฉลย</button>
-  <p class="note">ครูสังเกตภาพรวมของห้อง ข้อใดตอบผิดมากให้ทบทวนร่วมกันทันที</p>
  </div>
- <div class="cols">
-  <div class="box"><h3>กติกา</h3><ol>
-   <li>ทุกภารกิจมีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว เมื่อสลับภารกิจแล้วกลับมา โอกาสที่เหลือยังเท่าเดิม</li>
-   <li>โจทย์ภารกิจบังคับและภารกิจท้าทายไม่บอกชนิดของกราฟ ทีมต้องวิเคราะห์จากเงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟก่อนสร้างกราฟทุกครั้ง</li>
-   <li>เขียนสมการลงใบภารกิจก่อนกดสร้างกราฟทุกครั้ง</li>
-   <li>หมุนบทบาทผู้สร้างกราฟ ทุกคนต้องได้สร้างกราฟอย่างน้อย 1 ครั้ง</li></ol></div>
-  <div class="box"><h3>ข้อตกลงของห้อง</h3><ul>
-   <li>การสร้างกราฟไม่สำเร็จไม่ใช่ความล้มเหลว แต่เป็นข้อมูลสำหรับแก้ไข</li>
-   <li>เมื่อเพื่อนทำไม่สำเร็จ ใช้คำพูดเชิงบวก เช่น "ลองดูผลวิเคราะห์กัน"</li>
-   <li>ช่วยเพื่อนด้วยคำถาม ไม่บอกคำตอบ</li></ul></div>
-  <div class="box"><h3>ดูครูสาธิตก่อน</h3><p>ครูจะสาธิตภารกิจเส้นตรงสุ่มให้ดู พร้อมคิดออกเสียง สังเกตว่าเมื่อครูสร้างกราฟไม่สำเร็จ ครูใช้ผลวิเคราะห์ปรับแก้ในขั้นตอนใด</p>
-   <button class="go" type="button" data-go="demo">เปิดภารกิจสาธิต</button></div>
- </div>
- <div class="box"><h3>บทบาทในทีม (หมุนเวียนทุกภารกิจ)</h3><div class="roles">
-  <div><b>หัวหน้าทีม</b><span>อ่านโจทย์ นำวางแผน</span></div><div><b>นักคำนวณ</b><span>หาค่าในสมการ</span></div>
-  <div><b>ผู้สร้างกราฟ</b><span>พิมพ์สมการและกดสร้างกราฟ</span></div><div><b>ผู้ตรวจสอบ</b><span>ตรวจสอบเงื่อนไขภารกิจก่อนสร้างกราฟ</span></div>
-  <div><b>ผู้บันทึก</b><span>เขียนใบภารกิจ</span></div></div></div>
- <div class="cols">
-  <div class="box"><h3>จับคู่บัตรสมการ</h3><p>จับคู่บัตรสมการ 5 ใบกับบัตรลักษณะสำคัญ แล้ววางไว้บนโต๊ะตลอดคาบ</p><ul>
-   <li>ถ้าเลื่อนวงกลมไปทางขวา 2 หน่วย สมการเปลี่ยนแปลงอย่างไร</li>
-   <li>วงรีกับไฮเพอร์โบลาต่างกันที่เครื่องหมายใด และส่งผลอย่างไร</li></ul></div>
-  <div class="box"><h3>ตั้งเป้าหมายของทีม</h3><p>ภารกิจบังคับ 5 ภารกิจ ได้สูงสุด 15 ดาว ทีมตั้งเป้าหมายไว้กี่ดาว และจะลองภารกิจท้าทายใด</p>
-   <div class="goal"><label for="goal">เป้าหมายดาว (0–15)<input id="goal" type="number" min="0" max="15" inputmode="numeric"></label>
-    <label for="chal">ภารกิจท้าทายที่ตั้งใจทำ<select id="chal"></select></label>
-    <button class="go" type="button" data-go="2">ไปที่แท็บสำรวจและค้นหา</button></div>
-   <p class="note">เป้าหมายจะแสดงในรายงานทีมคู่กับดาวที่ได้จริง</p></div>
- </div>
+  <div class="box"><h3>ตั้งเป้าหมายของทีม</h3>
+   <div class="goal"><label for="goal">ดาวภารกิจบังคับ (เต็ม 15)<input id="goal" type="number" min="0" max="15" inputmode="numeric"></label>
+    <label for="chal">ภารกิจท้าทาย<select id="chal"></select></label>
+    <button class="go" type="button" data-go="2">เริ่มภารกิจ</button></div></div>
 </section><div id="t2" class="tab" role="tabpanel" aria-labelledby="tb2" hidden>
-<p class="tag5e" style="color:#fff"><b>ขั้นที่ 2 สำรวจและค้นหา (Explore)</b> เริ่มจากโจทย์ฝึกพื้นฐานเพื่อทำความรู้จักวิธีใช้งาน แล้วทำภารกิจบังคับ 5 ภารกิจ โจทย์ไม่บอกชนิดของกราฟ ทีมวิเคราะห์เงื่อนไขของโจทย์เพื่อเลือกชนิดของกราฟเอง สังเกตว่าค่าแต่ละค่าในสมการทำให้กราฟเปลี่ยนอย่างไร แล้วใช้ผลวิเคราะห์ปรับแก้</p>
 <main class="wrap">
   <nav id="mlist" class="box" aria-label="รายการภารกิจ"></nav>
   <section>
     <div class="fig" id="fig"><canvas id="cv" aria-label="กระดานพิกัด"></canvas><button type="button" class="flash" id="flash" hidden tabindex="-1" aria-hidden="true"></button></div>
-    <div class="legend">
-      <span style="--c:var(--c-line)"><i></i>เส้นตรง</span><span style="--c:var(--c-circle)"><i></i>วงกลม</span><span style="--c:var(--c-parabola)"><i></i>พาราโบลา</span><span style="--c:var(--c-ellipse)"><i></i>วงรี</span><span style="--c:var(--c-hyperbola)"><i></i>ไฮเพอร์โบลา</span>
-      <span>★ จุดเป้าหมายที่กราฟต้องผ่าน</span><span>● ต้นกล้าที่ต้องล้อม</span><span id="obleg"></span>
-    </div>
   </section>
   <aside class="box">
     <div id="mcard"></div>
     <form id="shoot" autocomplete="off">
-      <label for="ctype">1. วางแผน: วิเคราะห์เงื่อนไขของโจทย์ แล้วเลือกชนิดของกราฟ</label>
-      <select id="ctype"><option value="">เลือกชนิดของกราฟ</option><option value="line">เส้นตรง</option><option value="circle">วงกลม</option><option value="parabola">พาราโบลา</option><option value="ellipse">วงรี</option><option value="hyperbola">ไฮเพอร์โบลา</option></select>
-      <div class="eqrow"><label for="eq" id="eql">2. ดำเนินการ: เขียนสมการ</label><button type="button" class="kbtn" id="kbt">พิมพ์เป็นข้อความ</button></div>
+      <label for="ctype">1. เลือกชนิดของกราฟ</label>
+      <select id="ctype"><option value="">แตะเพื่อเลือก</option><option value="line">เส้นตรง</option><option value="circle">วงกลม</option><option value="parabola">พาราโบลา</option><option value="ellipse">วงรี</option><option value="hyperbola">ไฮเพอร์โบลา</option></select>
+      <div class="eqrow"><label for="eq" id="eql">2. เขียนสมการ</label><button type="button" class="kbtn" id="kbt">พิมพ์เป็นข้อความ</button></div>
       <div id="med" class="med" role="textbox" tabindex="0" aria-label="ช่องเขียนสมการ"></div>
       <input id="eq" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="เช่น (x-3)^2 + (y-2)^2 = 4" hidden>
       <div id="pv" class="pv empty" aria-live="polite" hidden></div>
       <div id="kp" class="kp" role="group" aria-label="แป้นพิมพ์สมการ"></div>
-      <p class="hint" id="hv">แตะแม่แบบ แล้วเติมค่าในช่อง □ แตะ <b>→</b> เพื่อไปช่องถัดไป ถ้าค่า h หรือ k เป็นจำนวนลบ ให้แตะ − แล้วตามด้วยตัวเลข</p>
-      <p class="hint" id="ht" hidden>ใช้ ^ แทนยกกำลัง ใช้ / แทนเศษส่วน เขียน 2x แทน 2*x ได้ ตัวอย่าง <code>y = 3x + 2</code>, <code>x^2/64 + y^2/4 = 1</code></p>
+      <p class="hint" id="hv">แตะ <b>→</b> เพื่อไปช่องถัดไป ถ้าค่าเป็นจำนวนลบ ให้แตะ − ก่อนตัวเลข</p>
+      <p class="hint" id="ht" hidden>ใช้ ^ แทนยกกำลัง และ / แทนเศษส่วน เช่น <code>x^2/64 + y^2/4 = 1</code></p>
       <div class="fire"><button id="fire" type="submit">สร้างกราฟ</button><div id="ammo"></div></div>
     </form>
     <div id="result" class="result" aria-live="polite"></div>
     <div class="actions"><button class="btn" id="retry" type="button">เริ่มภารกิจใหม่</button><button class="btn" id="reroll" type="button">สุ่มโจทย์ใหม่</button><button class="btn" id="snd" type="button" aria-pressed="true">เสียง: เปิด</button></div>
-    <p class="note">ติดขัด? ขอบัตรช่วยเหลือจากครูได้ทีละระดับ และบันทึกการใช้ลงใบภารกิจ</p>
   </aside>
 </main>
 <section class="logband">
   <div class="box">
     <div class="loghead"><h2>บันทึกการสร้างกราฟของทีม</h2><button class="btn" type="button" data-go="5">ดูผลและส่งรายงาน</button></div>
     <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ภารกิจ</th><th>วางแผนใช้</th><th>สมการ</th><th>ผล</th></tr></thead><tbody id="logb"></tbody></table></div>
-    <p class="note">บันทึกและดาวเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ส่งงานที่แท็บ "ประเมินผล"</p>
   </div>
 </section>
 </div><section id="t3" class="tab page" role="tabpanel" aria-labelledby="tb3" hidden>
- <div class="box"><span class="tag">ขั้นที่ 3 อธิบายและลงข้อสรุป (Explain)</span>
-  <h2>จากโจทย์สู่สมการ</h2>
-  <div class="flow"><span>เงื่อนไขของโจทย์</span><i>→</i><span>ชนิดของกราฟ</span><i>→</i><span>ค่าที่ต้องหา</span><i>→</i><span class="hl">สมการ</span></div>
-  <div class="cols">
-   <div><h3>ทีมที่อธิบาย (2 ทีม) ต้องตอบ</h3><ol>
-    <li>ค่าแต่ละค่าในสมการมาจากข้อมูลใดในโจทย์</li>
-    <li>ครั้งที่ไม่สำเร็จ เกิดจากสาเหตุใด และแก้อย่างไร</li></ol></div>
-   <div><h3>ทีมผู้ฟัง</h3><ul>
-    <li>เขียนบัตรชื่นชม–ถาม: ชื่นชม 1 อย่าง ถาม 1 ข้อ</li>
-    <li>ให้คะแนนการอธิบายที่มาของค่าในสมการ 1–4</li></ul></div>
-  </div></div>
- <div class="box"><h3>ครูสรุป: สมการรูปมาตรฐาน (จุดศูนย์กลางหรือจุดยอดที่ <span class="eqm">(<i>h</i>, <i>k</i>)</span>)</h3>
+ <div class="box"><h2>จากโจทย์สู่สมการ</h2>
+  <div class="flow"><span>เงื่อนไขของโจทย์</span><i>→</i><span>ชนิดของกราฟ</span><i>→</i><span>ค่าที่ต้องหา</span><i>→</i><span class="hl">สมการ</span></div></div>
+ <div class="box"><h3>สมการรูปมาตรฐาน</h3>
   <div class="rl std">
    <div style="--c:var(--c-circle)"><b>วงกลม</b><span class="eqm">(<i>x</i> − <i>h</i>)<sup>2</sup> + (<i>y</i> − <i>k</i>)<sup>2</sup> = <i>r</i><sup>2</sup></span><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span> รัศมี <span class="eqm"><i>r</i></span></p></div>
    <div style="--c:var(--c-parabola)"><b>พาราโบลา</b><span class="eqm">(<i>x</i> − <i>h</i>)<sup>2</sup> = 4<i>c</i>(<i>y</i> − <i>k</i>)</span><p class="sub">แกนสมมาตรขนานแกน Y</p><span class="eqm">(<i>y</i> − <i>k</i>)<sup>2</sup> = 4<i>c</i>(<i>x</i> − <i>h</i>)</span><p class="sub">แกนสมมาตรขนานแกน X</p><p>จุดยอด <span class="eqm">(<i>h</i>, <i>k</i>)</span> และ <span class="eqm">|<i>c</i>|</span> คือระยะจากจุดยอดถึงโฟกัส</p></div>
    <div style="--c:var(--c-ellipse)"><b>วงรี</b><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> + <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนเอกขนานแกน X</p><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> + <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนเอกขนานแกน Y</p><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span>, <span class="eqm"><i>a</i> &gt; <i>b</i> &gt; 0</span></p><p><span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> − <i>b</i><sup>2</sup></span></p></div>
    <div style="--c:var(--c-hyperbola)"><b>ไฮเพอร์โบลา</b><span class="eqm"><span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> − <span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนตามขวางขนานแกน X</p><span class="eqm"><span class="fr"><span>(<i>y</i> − <i>k</i>)<sup>2</sup></span><span><i>a</i><sup>2</sup></span></span> − <span class="fr"><span>(<i>x</i> − <i>h</i>)<sup>2</sup></span><span><i>b</i><sup>2</sup></span></span> = 1</span><p class="sub">แกนตามขวางขนานแกน Y</p><p>จุดศูนย์กลาง <span class="eqm">(<i>h</i>, <i>k</i>)</span>, <span class="eqm"><i>a</i> &gt; 0</span>, <span class="eqm"><i>b</i> &gt; 0</span></p><p><span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup></span></p></div>
-  </div>
-  <p class="note">ครูชี้ข้อผิดพลาดที่พบบ่อยจาก "กระดานข้อผิดพลาดที่พบบ่อย" เช่น เครื่องหมายของ <span class="eqm"><i>h</i></span> และ <span class="eqm"><i>k</i></span>, ใช้ <span class="eqm"><i>a</i></span> แทน <span class="eqm"><i>a</i><sup>2</sup></span>, สับสน <span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> − <i>b</i><sup>2</sup></span> กับ <span class="eqm"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup></span></p></div>
+  </div></div>
 </section><section id="t4" class="tab page" role="tabpanel" aria-labelledby="tb4" hidden>
- <div class="box"><span class="tag">ขั้นที่ 4 ขยายความรู้ (Elaborate)</span>
-  <h2>นำความรู้ไปใช้กับสถานการณ์จริง</h2>
-  <ol>
-   <li>แต่ละทีมทำภารกิจท้าทายที่เลือกไว้ตอนตั้งเป้าหมาย ภารกิจท้าทายใช้ความรู้หลายส่วนร่วมกัน เช่น ออกแบบจานดาวเทียมจากตำแหน่งของตัวรับสัญญาณ หรือออกแบบหน้าตัดหอหล่อเย็นจากความกว้างที่ระดับต่าง ๆ</li>
-   <li>ครูเปิดภาพ "สมบัติการสะท้อน" ในขั้นที่ 1 ให้ดูอีกครั้ง แล้วถามว่าทำไมจึงติดตั้งตัวรับสัญญาณไว้ที่โฟกัสของจานดาวเทียม</li>
-   <li>ชวนคิด: ในบ้านหรือชุมชนของเรา มีภาคตัดกรวยอยู่ที่ไหนอีกบ้าง ยกตัวอย่างทีมละ 1 อย่าง</li></ol>
-  <div class="actions"><button class="go" type="button" data-go="chal">ไปที่ภารกิจท้าทายของทีม</button><button class="btn" type="button" data-go="ref">เปิดภาพสมบัติการสะท้อน</button></div></div>
+ <div class="box"><h2>นำความรู้ไปใช้กับสถานการณ์จริง</h2>
+  <div class="actions"><button class="go" type="button" data-go="chal">ภารกิจท้าทายของทีม</button><button class="btn" type="button" data-go="ref">สมบัติการสะท้อน</button></div></div>
  <div class="box"><h3>ภาคตัดกรวยในชีวิตจริง</h3><div class="rl" id="reallist"></div></div>
 </section><section id="t5" class="tab page" role="tabpanel" aria-labelledby="tb5" hidden>
- <div class="box"><span class="tag">ขั้นที่ 5 ประเมินผล (Evaluate)</span>
-  <h2>ประเมินผลการเรียนรู้</h2>
-  <h3>สิ่งที่ต้องทำก่อนหมดคาบ</h3><ol class="todo">
-   <li><b>Exit Ticket</b> ทำคนเดียวบนกระดาษ ไม่ใช้เกม</li>
-   <li><b>แบบประเมินตนเอง</b> เทียบดาวที่ได้กับเป้าหมาย และระบายสีความมั่นใจในกราฟแต่ละชนิด</li>
-   <li><b>ผู้บันทึก</b> กด "คัดลอกรายงานทีม" ด้านล่าง แล้วส่งในช่องที่ครูกำหนด</li>
-   <li><b>งานต่อยอด</b> ภารกิจออกแบบเอง ส่งคาบถัดไป และทบทวนที่บ้านด้วยโจทย์ฝึกพื้นฐานของกราฟชนิดที่ยังไม่มั่นใจ</li></ol></div>
+ <div class="box"><h2>สิ่งที่ต้องทำก่อนหมดคาบ</h2>
+  <div class="flow"><span>1. Exit Ticket</span><i>→</i><span>2. แบบประเมินตนเอง</span><i>→</i><span>3. คัดลอกและส่งรายงานทีม</span></div></div>
  <div class="box">
   <div class="loghead"><h2 style="margin:0">ผลของทีม</h2><div class="actions" style="margin:0"><button class="btn" id="copy" type="button">คัดลอกรายงานทีม</button><button class="btn" id="wipe" type="button">ล้างข้อมูลทั้งหมด</button></div></div>
   <div class="stats" id="stats"></div>
   <textarea id="repbox" hidden readonly aria-label="รายงานทีม"></textarea>
-  <p class="note">สถิติไม่รวมภารกิจฝึกพื้นฐาน ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น ครูควรกด "ล้างข้อมูลทั้งหมด" ก่อนเริ่มคาบ</p>
+  <p class="note">ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
  </div>
 </section>
 <div id="pal" hidden><span data-k="board" style="color:var(--board)"></span><span data-k="grid" style="color:var(--grid)"></span><span data-k="axis" style="color:var(--axis)"></span><span data-k="ink" style="color:var(--ink)"></span><span data-k="rock" style="color:var(--rock)"></span><span data-k="rockhi" style="color:var(--rockhi)"></span><span data-k="seed" style="color:var(--seed)"></span><span data-k="ok" style="color:var(--ok)"></span><span data-k="bad" style="color:var(--bad)"></span><span data-k="sun" style="color:var(--sun)"></span><span data-k="line" style="color:var(--c-line)"></span><span data-k="circle" style="color:var(--c-circle)"></span><span data-k="parabola" style="color:var(--c-parabola)"></span><span data-k="ellipse" style="color:var(--c-ellipse)"></span><span data-k="hyperbola" style="color:var(--c-hyperbola)"></span></div>
@@ -380,7 +321,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 const XMIN=-10,XMAX=10,YMIN=-7,YMAX=7,TOL=0.2,AMMO=3,KEY='conic-battle-v1';
 const TN={line:'เส้นตรง',circle:'วงกลม',parabola:'พาราโบลา',ellipse:'วงรี',hyperbola:'ไฮเพอร์โบลา'};
 const LV=['ฝึกพื้นฐาน','ง่าย','กลาง','ท้าทาย'];
-const REQ=['l1','c1','p1','e3','h1'],CHAL=['c2','p3','p2','e2','h2'],HID=m=>m.lv>0&&!S.best[m.id],LK=m=>m.lv>0&&!S.unlocked,UH=t=>{let h=5381;for(const ch of t)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h},UNLOCK=t=>UH(t)===2088361518,MI=(m,cls)=>{const s=S.best[m.id]||0,h=HID(m);return `<button class="m${m.id===cur.m.id?' on':''}${LK(m)?' lock':''}${cls||''}" type="button" data-id="${m.id}" style="--c:${h?'var(--muted)':`var(--c-${m.type})`}"><i></i><span><b>${esc(m.name)}</b><small>${LK(m)?'เปิดในคาบเรียน':h?'ระดับ'+LV[m.lv]:m.lv?`${TN[m.type]} (${LV[m.lv]})`:TN[m.type]}</small></span><em aria-label="${s} ดาว">${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></button>`};
+const REQ=['l1','c1','p1','e3','h1'],CHAL=['c2','p3','p2','e2','h2'],HID=m=>m.lv>0&&!S.best[m.id],LK=m=>m.lv>0&&!S.unlocked,UH=t=>{let h=5381;for(const ch of t)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h},UNLOCK=t=>UH(t)===2088361518,MI=(m,cls)=>{const s=S.best[m.id]||0,h=HID(m);return `<button class="m${m.id===cur.m.id?' on':''}${LK(m)?' lock':''}${cls||''}" type="button" data-id="${m.id}" style="--c:${h?'var(--muted)':`var(--c-${m.type})`}"><i></i><span><b>${esc(m.name)}</b>${m.lv?`<small>${h?'ระดับ'+LV[m.lv]:`${TN[m.type]} (${LV[m.lv]})`}</small>`:''}</span>${m.lv&&!LK(m)?`<em aria-label="${s} ดาว">${'★'.repeat(s)}${'☆'.repeat(3-s)}</em>`:''}</button>`};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>{const r=Math.round(v*100)/100;return(Object.is(r,-0)?0:r).toString().replace('-','−')};
@@ -613,17 +554,17 @@ function animate(){cancelAnimationFrame(anim);const end=()=>{PR=1;play(true);con
   if(!s.tr.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
   const t0=performance.now(),step=t=>{PR=Math.max(0,Math.min(1,(t-t0)/s.ms));if(PR>=1)return end();play();draw();anim=requestAnimationFrame(step)};PR=0;draw();anim=requestAnimationFrame(step)}
 
-const conds=m=>[...(m.targets&&m.targets.length?['กราฟต้องผ่านจุดเป้าหมาย ★ ทุกจุด']:[]),...(m.enclose?['ต้นกล้าทุกต้นต้องอยู่บนกราฟหรือภายในบริเวณที่กราฟล้อม']:[]),...(m.cond?[m.cond]:[]),...(m.obstacles&&m.obstacles.length?[`ห้ามให้กราฟชน${thaiList(obKinds(m).map(k=>OB[k][0]))}`]:[]),'มีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว'];
+const conds=m=>[...(m.targets&&m.targets.length?['กราฟต้องผ่านจุดเป้าหมาย ★ ทุกจุด']:[]),...(m.enclose?['ต้นกล้าทุกต้นต้องอยู่บนกราฟหรือภายในบริเวณที่กราฟล้อม']:[]),...(m.cond?[m.cond]:[]),...(m.obstacles&&m.obstacles.length?[`ห้ามให้กราฟชน${thaiList(obKinds(m).map(k=>OB[k][0]))}`]:[])];
 function reqStars(){return REQ.reduce((a,id)=>a+(S.best[id]||0),0)}
-function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>เริ่มที่นี่: โจทย์ฝึกพื้นฐาน <small>ครูแนะนำวิธีใช้งานเกม · บอกชนิดของกราฟ สุ่มโจทย์ใหม่ได้ ไม่นับดาวและสถิติ</small></h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ <small>ขั้นสำรวจและค้นหา · ไม่บอกชนิดของกราฟ</small></h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย <small>ขั้นขยายความรู้</small></h3>${G(CHAL)}</div>${EX.length?`<div class="msec"><h3>ภารกิจเลือกทำ <small>เมื่อมีเวลาเหลือ หรือต้องการฝึกเพิ่ม</small></h3>${G(EX)}</div>`:''}`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}</div>${EX.length?`<div class="msec"><h3>ภารกิจเลือกทำ <small>เมื่อมีเวลาเหลือ หรือต้องการฝึกเพิ่ม</small></h3>${G(EX)}</div>`:''}`}`;$('total').textContent=M.reduce((a,m)=>a+(m.lv>0&&S.best[m.id]||0),0)}
+function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>โจทย์ฝึกพื้นฐาน</h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ</h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย</h3>${G(CHAL)}</div>${EX.length?`<div class="msec"><h3>ภารกิจเลือกทำ</h3>${G(EX)}</div>`:''}`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}</div>${EX.length?`<div class="msec"><h3>ภารกิจเลือกทำ</h3>${G(EX)}</div>`:''}`}`;$('total').textContent=M.reduce((a,m)=>a+(m.lv>0&&S.best[m.id]||0),0)}
 const pts=s=>rich(s).replace(/[A-Z]?[₁₂]?\([−\d.]+, [−\d.]+\)/g,'<b>$&</b>').replace(/(\d) หน่วย/g,'$1\u00a0หน่วย');
-function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags"><span class="tag ty">${h?'ชนิดของกราฟ: วิเคราะห์จากเงื่อนไขของโจทย์':TN[m.type]}</span><span class="tag">${LV[m.lv]}</span>${m.scene?`<span class="tag">สถานที่: ${SC[m.scene]}</span>`:''}</div><h2>${esc(m.name)}</h2><div class="prob"><h3>โจทย์</h3><p>${pts(m.story)}</p><h3 class="ct">เงื่อนไข</h3><ul class="cond">${conds(m).map(x=>`<li>${pts(x)}</li>`).join('')}</ul></div>${h?'<p class="real"><b>ในชีวิตจริง</b> แสดงเมื่อทำภารกิจนี้สำเร็จ</p>':`<p class="real"><b>${m.lv?'ในชีวิตจริง':'แนวคิด'}</b> ${rich(m.real)}</p>`}`;const ok=obKinds(m);$('obleg').textContent=ok.length?`สิ่งกีดขวาง: ${thaiList(ok.map(k=>OB[k][0]))}`:'';$('reroll').hidden=!m.gen}
+function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags">${h?'':`<span class="tag ty">${TN[m.type]}</span>`}${m.lv?`<span class="tag">ระดับ${LV[m.lv]}</span>`:''}</div><h2>${esc(m.name)}</h2><div class="prob"><h3>โจทย์</h3><p>${pts(m.story)}</p><h3 class="ct">เงื่อนไข</h3><ul class="cond">${conds(m).map(x=>`<li>${pts(x)}</li>`).join('')}</ul></div>${h?'':`<p class="real"><b>${m.lv?'ในชีวิตจริง':'แนวคิด'}</b> ${rich(m.real)}</p>`}`;$('reroll').hidden=!m.gen}
 function renderAmmo(){$('ammo').innerHTML=[0,1,2].map(i=>`<span class="${i<cur.ammo?'full':''}"></span>`).join('')+`<small>โอกาส ${cur.ammo}/${AMMO}</small>`;$('fire').disabled=!!pend||cur.done||cur.ammo<=0;$('retry').hidden=cur.m.lv>0&&(!!pend||!cur.done&&cur.ammo>0)}
 function flash(ok,html){const f=$('flash');f.className='flash '+(ok?'ok':'bad');f.innerHTML=html;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{f.hidden=true},7000);showFig()}
 function showFig(){const fg=$('fig'),r=fg.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function note(kind,html){const r=$('result');r.className='result'+(kind?' '+kind:'');r.innerHTML=html}
 function renderLog(){const L=S.log.slice(0,60);$('logb').innerHTML=L.length?L.map(l=>`<tr><td class="t">${esc(l.ts)}</td><td>${esc(l.name)}</td><td>${esc(TN[l.decl]||'-')}</td><td class="eq"><span class="eqm">${eqHTML(l.eq)}</span></td><td class="${l.ok?'okc':'badc'}">${rich(l.msg)}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีการสร้างกราฟ เลือกภารกิจแล้วลองสร้างกราฟครั้งแรก</td></tr>'}
-function open(id,keep){cancelAnimationFrame(anim);PR=1;if(pend){pend=null;renderLog();renderStats()}$('flash').hidden=true;let base=M.find(x=>x.id===id)||M[0];if(LK(base))base=M.find(x=>x.id==='w1');const rd=base.lv>0&&(S.rd||{})[base.id];cur={m:keep&&cur&&cur.m.id===id?cur.m:Object.assign({},base,base.gen?base.gen():{}),ammo:rd?rd.ammo:AMMO,shots:[],done:false,at:rd?rd.at:Date.now().toString(36)};S.cur=base.id;save();$('ctype').value='';$('eq').value='';preview();renderList();renderCard();renderAmmo();note('',`<p>${rd?`ภารกิจนี้ทำค้างไว้ เหลือโอกาส ${rd.ammo} ครั้ง ดูสมการและผลครั้งก่อนได้ในบันทึกการสร้างกราฟของทีม แล้วปรับแก้`:S.best[base.id]?`ภารกิจนี้เคยทำได้ ${'★'.repeat(S.best[base.id])} แล้ว ลองทำให้ได้ดาวมากขึ้น`:'อ่านโจทย์ แล้วเขียนสมการลงกระดาษก่อน จากนั้นเลือกชนิดของกราฟ พิมพ์สมการ และกดสร้างกราฟ'}</p>`);draw()}
+function open(id,keep){cancelAnimationFrame(anim);PR=1;if(pend){pend=null;renderLog();renderStats()}$('flash').hidden=true;let base=M.find(x=>x.id===id)||M[0];if(LK(base))base=M.find(x=>x.id==='w1');const rd=base.lv>0&&(S.rd||{})[base.id];cur={m:keep&&cur&&cur.m.id===id?cur.m:Object.assign({},base,base.gen?base.gen():{}),ammo:rd?rd.ammo:AMMO,shots:[],done:false,at:rd?rd.at:Date.now().toString(36)};S.cur=base.id;save();$('ctype').value='';$('eq').value='';preview();renderList();renderCard();renderAmmo();note('',`<p>${rd?`ภารกิจนี้ทำค้างไว้ เหลือโอกาส ${rd.ammo} ครั้ง ดูสมการและผลครั้งก่อนได้ในบันทึกการสร้างกราฟของทีม แล้วปรับแก้`:S.best[base.id]?`ภารกิจนี้เคยทำได้ ${'★'.repeat(S.best[base.id])} แล้ว ลองทำให้ได้ดาวมากขึ้น`:'เขียนสมการลงใบภารกิจก่อนสร้างกราฟ'}</p>`);draw()}
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function fire(ev){
   ev.preventDefault();if(pend||cur.done||cur.ammo<=0)return;
@@ -651,7 +592,7 @@ function fire(ev){
   S.log.unshift({ts:now(),id:m.id,lv:m.lv,at:cur.at,no,type:m.type,name:m.name,decl,eq:src,ok,msg:ok?`สำเร็จครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:why[0]});S.log=S.log.slice(0,300);save();
   const an=`<p><b>ระบบวิเคราะห์สมการ:</b> ${rich(describe(info))}</p>`;
   pend=()=>{
-  if(ok)note('ok',`<p class="rt">สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}</p>${an}<p>ขั้นตรวจสอบ: อธิบายให้เพื่อนอีกทีมฟังว่าค่าแต่ละค่าในสมการมาจากไหน</p>`);
+  if(ok)note('ok',`<p class="rt">สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}</p>${an}`);
   else note('bad',`<p class="rt">ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง</p><ul>${why.map(w=>`<li>${rich(w)}</li>`).join('')}</ul>${an}${cur.ammo?'':'<p>ใช้โอกาสครบแล้ว กด "เริ่มภารกิจใหม่" และทบทวนขั้นวางแผนก่อนสร้างกราฟ</p>'}`);
   renderAmmo();renderList();if(ok)renderCard();renderLog();renderStats();flash(ok,ok?`สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:`ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง<small>${esc(plain(why[0]))} · แตะเพื่อดูรายละเอียด</small>`);};
   $('flash').hidden=true;note('','<p><b>กำลังสร้างกราฟ</b> สังเกตว่ากราฟผ่านจุดเป้าหมายครบทุกจุดหรือไม่</p>');renderAmmo();showFig();audio();animate();
@@ -809,10 +750,8 @@ function stats(){
     chal:CHAL.filter(id=>S.best[id]).map(id=>M.find(m=>m.id===id).name)}
 }
 function renderStats(){const t=stats(),g=S.goal===''?'ยังไม่ตั้ง':S.goal,cards=[
-  [`${t.rs}/15`,`ดาวภารกิจบังคับ (เป้าหมาย ${esc(g)})`],[`${t.req}/5`,'ชนิดของกราฟที่ทำภารกิจบังคับสำเร็จ'],
-  [t.first,'สร้างกราฟสำเร็จในครั้งแรก'],[`${t.early} → ${t.late}`,'สำเร็จครั้งแรก ช่วงแรก → ช่วงหลัง'],
-  [t.fix,'ไม่สำเร็จแล้วแก้ไขสำเร็จในครั้งถัดไป'],[t.rec,'ภารกิจที่ไม่สำเร็จแล้วกลับมาสำเร็จ'],
-  [t.avg,'จำนวนครั้งเฉลี่ยต่อภารกิจที่สำเร็จ'],[t.plan,'วางแผนเลือกชนิดของกราฟถูกต้อง']];
+  [`${t.rs}/15`,`ดาวภารกิจบังคับ (เป้าหมาย ${esc(g)})`],[`${t.req}/5`,'ภารกิจบังคับที่สำเร็จ'],
+  [t.first,'สำเร็จในครั้งแรก'],[t.fix,'แก้ไขแล้วสำเร็จในครั้งถัดไป']];
   $('stats').innerHTML=cards.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}
 function report(){const RM_=M.filter(m=>m.lv>0),tot=RM_.reduce((a,m)=>a+(S.best[m.id]||0),0),t=stats(),ch=CHAL.includes(S.chal)?M.find(m=>m.id===S.chal).name:'-';return `Conic Quest รายงานทีม: ${S.team||'ไม่ระบุชื่อทีม'}\nดาวรวม ${tot} จาก ${RM_.length*3}\nเป้าหมายภารกิจบังคับ ${S.goal===''?'-':S.goal} ดาว ได้จริง ${t.rs} ดาว (${S.goal===''?'-':t.rs>=+S.goal?'ถึงเป้าหมาย':'ยังไม่ถึงเป้าหมาย'})\nภารกิจบังคับสำเร็จ ${t.req}/5 ชนิด\nภารกิจท้าทายที่ตั้งใจทำ: ${ch} | สำเร็จ: ${t.chal.join(', ')||'-'}\n\nสรุปตัวเลข (ไม่รวมภารกิจฝึกพื้นฐาน)\nสร้างกราฟทั้งหมด ${t.shots} ครั้ง ใน ${t.att} รอบภารกิจ\nสร้างกราฟสำเร็จในครั้งแรก ${t.first}\nสำเร็จครั้งแรก ช่วงแรก ${t.early} → ช่วงหลัง ${t.late}\nไม่สำเร็จแล้วแก้ไขสำเร็จในครั้งถัดไป ${t.fix}\nภารกิจที่ไม่สำเร็จแล้วกลับมาสำเร็จ ${t.rec}\nจำนวนครั้งเฉลี่ยต่อภารกิจที่สำเร็จ ${t.avg}\nวางแผนเลือกชนิดของกราฟถูกต้อง ${t.plan}\n\n`+M.map(m=>`${m.name}${HID(m)?'':` (${TN[m.type]})`}: ${'★'.repeat(S.best[m.id]||0)||'-'}`).join('\n')+'\n\nบันทึกการสร้างกราฟ (ล่าสุดอยู่บน)\n'+S.log.map(l=>`${l.ts} | ${l.name} | วางแผน: ${TN[l.decl]} | ${l.eq} | ${plain(l.msg)}`).join('\n')}
 
