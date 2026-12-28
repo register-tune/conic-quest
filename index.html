@@ -295,7 +295,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
       <div class="fire"><button id="fire" type="submit">สร้างกราฟ</button><div id="ammo"></div></div>
     </form>
     <div id="result" class="result" aria-live="polite"></div>
-    <div class="actions"><button class="btn" id="retry" type="button">เริ่มภารกิจใหม่</button><button class="btn" id="reroll" type="button">สุ่มโจทย์ใหม่</button></div>
+    <div class="actions"><button class="btn" id="retry" type="button">เริ่มภารกิจใหม่</button><button class="btn" id="reroll" type="button">สุ่มโจทย์ใหม่</button><button class="btn" id="snd" type="button" aria-pressed="true">เสียง: เปิด</button></div>
     <p class="note">ติดขัด? ขอบัตรช่วยเหลือจากครูได้ทีละระดับ และบันทึกการใช้ลงใบภารกิจ</p>
   </aside>
 </main>
@@ -380,9 +380,28 @@ function scatter(fd,avoid){const sc=pick(Object.keys(SCK)),obs=[];for(let t=0;ob
 function genLine(){for(;;){const x1=ri(-8,-2),x2=ri(2,8),y1=ri(-5,5),m=pick([-2,-1.5,-1,-0.5,0,0.5,1,1.5,2]),y2=y1+m*(x2-x1);if(Number.isInteger(y2)&&Math.abs(y2)<=6){const L=Math.hypot(x2-x1,y2-y1);return Object.assign({targets:[[x1,y1,'A'],[x2,y2,'B']],story:`ลากเส้นตรงผ่านจุดเป้าหมาย A${P(x1,y1)} และ B${P(x2,y2)} ให้ได้ในครั้งแรก`},scatter((x,y)=>Math.abs((y2-y1)*x-(x2-x1)*y+x2*y1-y2*x1)/L,[[x1,y1],[x2,y2]]))}}}
 function genCircle(){for(;;){const h=ri(-4,4),k=ri(-2,2),d=pick([[3,4],[4,3],[-3,4],[4,-3],[-4,-3],[0,3],[3,0],[0,-4],[-4,0],[0,5],[5,0]]),r=Math.hypot(d[0],d[1]);if(Math.abs(h)+r<=9.5&&Math.abs(k)+r<=6.5)return Object.assign(scatter((x,y)=>Math.abs(Math.hypot(x-h,y-k)-r),[[h,k],[h+d[0],k+d[1]]]),{targets:[[h+d[0],k+d[1],'P']],refs:[{k:'pt',x:h,y:k,label:'C'}],story:`สร้างวงกลมที่มีจุดศูนย์กลาง C${P(h,k)} และผ่านจุดเป้าหมาย P${P(h+d[0],k+d[1])}`,cond:`จุดศูนย์กลางต้องอยู่ที่ C${P(h,k)}`,need:i=>near(i.h,h)&&near(i.k,k)?'':`จุดศูนย์กลางของกราฟอยู่ที่ ${P(i.h,i.k)} ยังไม่ใช่ C${P(h,k)}`})}}
 
+const near2=G=>{const s=trace(G);return(x,y)=>minDist(s,x,y)};
+function genParabola(){for(;;){const up=Math.random()<.6,h=ri(-4,4),k=ri(-3,3),[c,p,q]=pick([[1,2,1],[1,4,4],[-1,2,-1],[-1,4,-4],[2,4,2],[-2,4,-2],[.5,2,2],[-.5,2,-2]]),s=pick([-1,1]),x=up?h+s*p:h+q,y=up?k+q:k+s*p;
+  if(Math.abs(x)>8||Math.abs(y)>5||(up&&c===-1&&h===0&&k===5)||(up&&c===2&&h===0&&k===0))continue;
+  const G=up?(X,Y)=>(X-h)**2-4*c*(Y-k):(X,Y)=>(Y-k)**2-4*c*(X-h),ax=up?'Y':'X';
+  return Object.assign(scatter(near2(G),[[h,k],[x,y]]),{targets:[[h,k,'V'],[x,y,'P']],story:`สร้างพาราโบลาที่มีจุดยอด V${P(h,k)} แกนสมมาตรขนานกับแกน ${ax} และผ่านจุดเป้าหมาย P${P(x,y)}`,cond:`จุดยอดต้องอยู่ที่ V${P(h,k)} และแกนสมมาตรขนานกับแกน ${ax}`,
+    need:i=>(i.dir==='ขึ้น'||i.dir==='ลง')!==up?`แกนสมมาตรของกราฟยังไม่ขนานกับแกน ${ax}`:near(i.vx,h)&&near(i.vy,k)?'':`จุดยอดของกราฟอยู่ที่ ${P(i.vx,i.vy)} ยังไม่ใช่ V${P(h,k)}`})}}
+function genEllipse(){for(;;){const h=ri(-4,4),k=ri(-2,2),p=ri(2,5),q=ri(2,5),s=pick([-1,1]),t=pick([-1,1]);
+  if(p===q||Math.abs(h)+p>9||Math.abs(k)+q>6||(h===1&&k===1&&p===5&&q===3))continue;
+  const A=p>q?[h+s*p,k]:[h,k+t*q],B=p>q?[h,k+t*q]:[h+s*p,k];
+  return Object.assign(scatter(near2((X,Y)=>(X-h)**2/(p*p)+(Y-k)**2/(q*q)-1),[[h,k],A,B]),{targets:[[...A,'A'],[...B,'B']],refs:[{k:'pt',x:h,y:k,label:'C'}],story:`สร้างวงรีที่มีจุดศูนย์กลาง C${P(h,k)} จุดปลายแกนเอกจุดหนึ่งคือ A${P(...A)} และจุดปลายแกนโทจุดหนึ่งคือ B${P(...B)}`,cond:`จุดศูนย์กลางต้องอยู่ที่ C${P(h,k)}`,
+    need:i=>near(i.h,h)&&near(i.k,k)?'':`จุดศูนย์กลางของกราฟอยู่ที่ ${P(i.h,i.k)} ยังไม่ใช่ C${P(h,k)}`})}}
+function genHyperbola(){for(;;){const lr=Math.random()<.6,h=ri(-3,3),k=ri(-2,2),a=ri(1,4),b=ri(1,4);
+  if((lr?Math.abs(h)+a>7:Math.abs(k)+a>5)||(lr&&h===0&&k===0&&a===4&&b===3)||(lr&&h===0&&k===1&&a===3&&b===3))continue;
+  const V1=lr?[h-a,k]:[h,k-a],V2=lr?[h+a,k]:[h,k+a],G=lr?(X,Y)=>(X-h)**2/(a*a)-(Y-k)**2/(b*b)-1:(X,Y)=>(Y-k)**2/(a*a)-(X-h)**2/(b*b)-1;
+  return Object.assign(scatter(near2(G),[V1,V2]),{targets:[[...V1,'V₁'],[...V2,'V₂']],story:`สร้างไฮเพอร์โบลาที่มีจุดยอด V₁${P(...V1)} และ V₂${P(...V2)} และแกนสังยุคยาว 2b = ${2*b} หน่วย`,cond:`V₁ และ V₂ เป็นจุดยอด และแกนสังยุคยาว ${2*b} หน่วย`,
+    need:i=>Math.abs(i.f[0][1]-i.f[1][1])<1e-6!==lr?'แกนตามขวางของกราฟยังไม่อยู่ในแนวเดียวกับ V₁ และ V₂':!(near(i.h,h)&&near(i.k,k)&&near(i.a,a,.05))?'V₁ และ V₂ ยังไม่ใช่จุดยอดของกราฟ':near(i.b,b,.05)?'':`แกนสังยุคของกราฟยาว ${fmt(2*i.b)} หน่วย ยังไม่ใช่ ${2*b} หน่วย`})}}
 const M=[
 {id:'w1',type:'line',lv:0,name:'เส้นตรงสุ่ม',gen:genLine,real:'หาความชัน m = (y₂ − y₁)/(x₂ − x₁) ก่อน แล้วใช้รูป y − y₁ = m(x − x₁)'},
 {id:'w2',type:'circle',lv:0,name:'วงกลมสุ่ม',gen:genCircle,real:'ระยะจากจุดศูนย์กลางถึงจุดเป้าหมายคือรัศมี แล้วเขียน (x − h)² + (y − k)² = r²'},
+{id:'w3',type:'parabola',lv:0,name:'พาราโบลาสุ่ม',gen:genParabola,real:'ดูแกนสมมาตรก่อน ถ้าขนานกับแกน Y ใช้ (x − h)² = 4c(y − k) ถ้าขนานกับแกน X ใช้ (y − k)² = 4c(x − h) แล้วแทนจุด P เพื่อหาค่า c'},
+{id:'w4',type:'ellipse',lv:0,name:'วงรีสุ่ม',gen:genEllipse,real:'ระยะจากจุดศูนย์กลางถึงปลายแกนเอกคือ a และถึงปลายแกนโทคือ b โดย a² เป็นส่วนของพจน์ที่ตรงกับแนวของแกนเอก'},
+{id:'w5',type:'hyperbola',lv:0,name:'ไฮเพอร์โบลาสุ่ม',gen:genHyperbola,real:'จุดศูนย์กลางอยู่กึ่งกลางของ V₁ และ V₂ ระยะจากจุดศูนย์กลางถึงจุดยอดคือ a พจน์ที่เป็นบวกตรงกับแนวของแกนตามขวาง'},
 {id:'l1',type:'line',lv:1,name:'เดินสายไฟ',story:'เดินสายไฟจากเสา A(−6, −4) ไปยังเสา B(6, 2) ให้ตึงและสั้นที่สุด โดยไม่พาดผ่านต้นไม้หรือก้อนหิน',real:'ความชันคืออัตราการเปลี่ยนแปลงของ y เทียบกับ x ใช้ออกแบบทางลาด หลังคา และคิดค่าบริการต่อหน่วย',targets:[[-6,-4,'A'],[6,2,'B']],scene:'field',obstacles:[[0,3,1.2,'tree'],[-2,-5,1,'rock'],[7,-3,1,'tree']]},
 {id:'l2',type:'line',lv:2,name:'ตัดถนนใหม่',story:'ตัดถนนใหม่ให้ตั้งฉากกับถนนเดิม y = 2x + 1 ที่ทางแยก P(2, 5)',real:'ผลคูณของความชันของเส้นตรงสองเส้นที่ตั้งฉากกันเท่ากับ −1 (เมื่อไม่มีเส้นใดขนานกับแกน y) ใช้วางผังถนนและผังอาคาร',targets:[[2,5,'P']],scene:'city',obstacles:[[6,-1,1.2,'house'],[-6,4,1,'pond']],refs:[{k:'line',a:2,b:-1,c:1,label:'ถนนเดิม'}],cond:'ถนนใหม่ต้องตั้งฉากกับ y = 2x + 1',need:i=>i.vertical||!near(i.m,-0.5,0.02)?`ความชันของกราฟคือ ${i.vertical?'ไม่นิยาม':fmt(i.m)} ยังไม่ตั้งฉากกับถนนเดิม`:''},
 {id:'c1',type:'circle',lv:1,name:'เสาสัญญาณ',story:'เสาสัญญาณที่ T(1, −1) ส่งสัญญาณได้ไกลเท่ากันทุกทิศทาง และขอบพื้นที่ครอบคลุมผ่านหมู่บ้าน V(4, 3) พอดี จงสร้างกราฟของขอบพื้นที่ครอบคลุม',real:'พื้นที่ครอบคลุมของเสาสัญญาณ จุดกระจายสัญญาณ Wi-Fi และหอกระจายข่าวเป็นวงกลม',targets:[[4,3,'V']],refs:[{k:'pt',x:1,y:-1,label:'T'}],scene:'field',obstacles:[[-6,4,1.2,'house'],[7,-4,1,'tree']],cond:'ทุกจุดบนกราฟต้องอยู่ห่างจากเสา T(1, −1) เท่ากัน',need:i=>near(i.h,1)&&near(i.k,-1)?'':`จุดศูนย์กลางของกราฟอยู่ที่ ${P(i.h,i.k)} ยังไม่ใช่เสา T(1, −1)`},
@@ -482,6 +501,8 @@ function tracks(seg,targets){
   return out;
 }
 // สัดส่วนของเส้นทาง (0 ถึง 1) ที่จุดเคลื่อนที่ไปถึงจุดเป้าหมาย
+// สัดส่วนของเส้นทางเมื่อกราฟเริ่มชนสิ่งกีดขวาง
+function enter(tr,o){let at=2;for(const k of tr){const j=k.c.findIndex(p=>Math.hypot(p[0]-o[0],p[1]-o[1])<o[2]);if(j>=0&&k.len)at=Math.min(at,k.L[j]/k.len)}return at>1?reach(tr,o):at}
 function reach(tr,t){let best=Infinity,at=1;for(const k of tr)k.c.forEach((p,j)=>{const d=Math.hypot(p[0]-t[0],p[1]-t[1]);if(d<best){best=d;at=k.len?k.L[j]/k.len:0}});return at}
 function minDist(seg,px,py){let best=Infinity;for(let i=0;i<seg.length;i+=4){const ax=seg[i],ay=seg[i+1],bx=seg[i+2],by=seg[i+3],vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy;let t=L?((px-ax)*vx+(py-ay)*vy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*vx-px,ay+t*vy-py);if(d<best)best=d}return best}
 
@@ -542,20 +563,29 @@ function draw(prog=PR){
       ctx.fillStyle=col[s.info.t];for(const[X,Y]of D){ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(X,Y,15,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
       ctx.restore();return}
     ctx.beginPath();for(let i=0;i<s.seg.length;i+=4){ctx.moveTo(sx(s.seg[i]),sy(s.seg[i+1]));ctx.lineTo(sx(s.seg[i+2]),sy(s.seg[i+3]))}ctx.stroke();ctx.restore()});
+  if(last)for(const b of last.bump)if(prog>=b.at){const X=sx(b.x),Y=sy(b.y),R=b.r*u+3,a=(prog-b.at)*last.ms/600;ctx.save();ctx.strokeStyle=col.bad;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();if(prog<1&&a<1){ctx.globalAlpha=1-a;ctx.beginPath();ctx.arc(X,Y,R+20*a,0,7);ctx.stroke()}ctx.restore()}
   if(last&&prog>=1){const i=last.info,pts=i.t==='circle'?[[i.h,i.k]]:i.t==='parabola'?[[i.vx,i.vy],[i.fx,i.fy]]:i.f?[[i.h,i.k],...i.f]:[];ctx.strokeStyle=col[i.t];ctx.lineWidth=2;for(const[x,y]of pts){const X=sx(x),Y=sy(y);ctx.beginPath();ctx.moveTo(X-5,Y-5);ctx.lineTo(X+5,Y+5);ctx.moveTo(X+5,Y-5);ctx.lineTo(X-5,Y+5);ctx.stroke()}}
   (m.enclose||[]).forEach((e,j)=>seed(e[0],e[1],last&&prog>=1&&!last.inn[j]));
   for(const r of m.refs||[])if(r.k==='pt'){const X=sx(r.x),Y=sy(r.y);if(r.sun){ctx.strokeStyle=col.sun;ctx.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*11,Y+Math.sin(a)*11);ctx.lineTo(X+Math.cos(a)*15,Y+Math.sin(a)*15);ctx.stroke()}ctx.fillStyle=col.sun;ctx.beginPath();ctx.arc(X,Y,8,0,7);ctx.fill()}else{ctx.fillStyle=col.board;ctx.strokeStyle=col.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(X,Y,2.5,0,7);ctx.fill()}label(r.label+P(r.x,r.y),X+12,Y+15)}
   (m.targets||[]).forEach((t,j)=>{const X=sx(t[0]),Y=sy(t[1]),hit=last&&last.hit[j]&&prog>=last.at[j];star(X,Y,12,hit?col.ok:col.sun);if(hit&&prog<1){const a=(prog-last.at[j])*last.ms/600;if(a<1){ctx.save();ctx.globalAlpha=1-a;ctx.strokeStyle=col.ok;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,12+22*a,0,7);ctx.stroke();ctx.restore()}}if(last&&prog>=1&&!hit&&!cur.done){ctx.strokeStyle=col.bad;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X,Y,17,0,7);ctx.stroke()}label(t[2]+P(t[0],t[1]),X+15,Y-14)});
 }
+// เสียงสังเคราะห์ในเครื่อง ไม่ต้องโหลดไฟล์: ผ่านดาว = เสียงใสไล่ระดับสูงขึ้น, ชนสิ่งกีดขวาง = เสียงทุ้ม
+let AC=null;
+function audio(){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){AC=null}}
+function tone(type,f,f2,at,d,g){const t=AC.currentTime+at,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.03)}
+function sound(kind,n,at=0){if(S.mute||!AC)return;try{if(kind==='star'){const f=[784,988,1175,1568][Math.min(n,3)];tone('sine',f,f,at,.55,.3);tone('sine',f*2,f*2,at,.3,.1)}else{tone('triangle',190,55,at,.38,.6);tone('square',120,45,at,.16,.12)}}catch(e){}}
+function renderSnd(){const b=$('snd');b.textContent=S.mute?'เสียง: ปิด':'เสียง: เปิด';b.setAttribute('aria-pressed',!S.mute)}
 // วาดกราฟทีละส่วน แล้วจึงเรียก pend เพื่อแสดงผลวิเคราะห์เมื่อกราฟครบ
-function animate(){cancelAnimationFrame(anim);const end=()=>{PR=1;const f=pend;pend=null;draw();if(f)f()},s=cur.shots[cur.shots.length-1];
+function animate(){cancelAnimationFrame(anim);const end=()=>{PR=1;play(true);const f=pend;pend=null;draw();if(f)f()},s=cur.shots[cur.shots.length-1];
+  const evs=[...s.at.map((a,j)=>s.hit[j]?[a,'star']:0).filter(Boolean),...s.bump.map(b=>[b.at,'bump'])].sort((a,b)=>a[0]-b[0]);let e=0,n=0;
+  const play=all=>{for(let d=0;e<evs.length&&(all||evs[e][0]<=PR);e++,d+=.14)sound(evs[e][1],evs[e][1]==='star'?n++:0,d)};
   if(!s.tr.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
-  const t0=performance.now(),step=t=>{PR=Math.max(0,Math.min(1,(t-t0)/s.ms));if(PR>=1)return end();draw();anim=requestAnimationFrame(step)};PR=0;draw();anim=requestAnimationFrame(step)}
+  const t0=performance.now(),step=t=>{PR=Math.max(0,Math.min(1,(t-t0)/s.ms));if(PR>=1)return end();play();draw();anim=requestAnimationFrame(step)};PR=0;draw();anim=requestAnimationFrame(step)}
 
 const conds=m=>[...(m.targets&&m.targets.length?['กราฟต้องผ่านจุดเป้าหมาย ★ ทุกจุด']:[]),...(m.enclose?['ต้นกล้าทุกต้นต้องอยู่บนกราฟหรือภายในบริเวณที่กราฟล้อม']:[]),...(m.cond?[m.cond]:[]),...(m.obstacles&&m.obstacles.length?[`ห้ามให้กราฟชน${thaiList(obKinds(m).map(k=>OB[k][0]))}`]:[]),'มีโอกาส 3 ครั้ง สำเร็จครั้งที่ 1, 2, 3 ได้ 3, 2, 1 ดาว'];
 function reqStars(){return REQ.reduce((a,id)=>a+(S.best[id]||0),0)}
-function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>เริ่มที่นี่: โจทย์ฝึกพื้นฐาน <small>ครูแนะนำวิธีใช้งานเกม · บอกชนิดของกราฟ สุ่มโจทย์ใหม่ได้ ไม่นับดาวและสถิติ</small></h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ <small>ขั้นสำรวจและค้นหา · ไม่บอกชนิดของกราฟ</small></h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย <small>ขั้นขยายความรู้</small></h3>${G(CHAL)}${EX.length?G(EX):''}</div>`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}${EX.length?G(EX):''}</div>`}`;$('total').textContent=M.reduce((a,m)=>a+(S.best[m.id]||0),0)}
-function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags"><span class="tag ty">${h?'ชนิดของกราฟ: วิเคราะห์จากเงื่อนไขของโจทย์':TN[m.type]}</span><span class="tag">${LV[m.lv]}</span>${m.scene?`<span class="tag">สถานที่: ${SC[m.scene]}</span>`:''}</div><h2>${esc(m.name)}</h2><p>${rich(m.story)}</p><ul class="cond">${conds(m).map(x=>`<li>${rich(x)}</li>`).join('')}</ul>${h?'<p class="real"><b>ในชีวิตจริง</b> แสดงเมื่อทำภารกิจนี้สำเร็จ</p>':`<p class="real"><b>ในชีวิตจริง</b> ${rich(m.real)}</p>`}`;const ok=obKinds(m);$('obleg').textContent=ok.length?`สิ่งกีดขวาง: ${thaiList(ok.map(k=>OB[k][0]))}`:'';$('reroll').hidden=!m.gen}
+function renderList(){const rd=REQ.filter(id=>S.best[id]).length,G=ids=>ids.map(id=>MI(M.find(m=>m.id===id))).join(''),EX=M.filter(m=>m.lv>0&&!REQ.includes(m.id)&&!CHAL.includes(m.id)).map(m=>m.id),PR=M.filter(m=>m.lv===0).map(m=>m.id);$('mlist').innerHTML=`<h2>ภารกิจ</h2><div class="msec prac"><h3>เริ่มที่นี่: โจทย์ฝึกพื้นฐาน <small>ครูแนะนำวิธีใช้งานเกม · บอกชนิดของกราฟ สุ่มโจทย์ใหม่ได้ ไม่นับดาวและสถิติ</small></h3>${G(PR)}</div>${S.unlocked?`<div class="msec"><h3>ภารกิจบังคับ <small>ขั้นสำรวจและค้นหา · ไม่บอกชนิดของกราฟ</small></h3><p class="req">สำเร็จ <b>${rd}/5</b> ภารกิจ · ดาว <b>${reqStars()}/15</b>${S.goal!==''?` (เป้าหมาย ${esc(S.goal)})`:''}${rd===5?' <b>ครบแล้ว</b>':''}</p>${G(REQ)}</div><div class="msec"><h3>ภารกิจท้าทาย <small>ขั้นขยายความรู้</small></h3>${G(CHAL)}${EX.length?G(EX):''}</div>`:`<div class="msec lockd"><h3>ภารกิจบังคับและภารกิจท้าทาย <small>ครูเปิดให้ในคาบเรียน</small></h3><div class="unl"><label for="ucode">รหัสครู</label><input id="ucode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" id="ubtn" type="button">ปลดล็อก</button><p class="umsg" id="umsg" role="status" aria-live="polite"></p></div>${G(REQ)}${G(CHAL)}${EX.length?G(EX):''}</div>`}`;$('total').textContent=M.reduce((a,m)=>a+(m.lv>0&&S.best[m.id]||0),0)}
+function renderCard(){const m=cur.m,c=$('mcard');const h=HID(m);c.style.setProperty('--c',h?'var(--muted)':`var(--c-${m.type})`);c.innerHTML=`<div class="tags"><span class="tag ty">${h?'ชนิดของกราฟ: วิเคราะห์จากเงื่อนไขของโจทย์':TN[m.type]}</span><span class="tag">${LV[m.lv]}</span>${m.scene?`<span class="tag">สถานที่: ${SC[m.scene]}</span>`:''}</div><h2>${esc(m.name)}</h2><p>${rich(m.story)}</p><ul class="cond">${conds(m).map(x=>`<li>${rich(x)}</li>`).join('')}</ul>${h?'<p class="real"><b>ในชีวิตจริง</b> แสดงเมื่อทำภารกิจนี้สำเร็จ</p>':`<p class="real"><b>${m.lv?'ในชีวิตจริง':'แนวคิด'}</b> ${rich(m.real)}</p>`}`;const ok=obKinds(m);$('obleg').textContent=ok.length?`สิ่งกีดขวาง: ${thaiList(ok.map(k=>OB[k][0]))}`:'';$('reroll').hidden=!m.gen}
 function renderAmmo(){$('ammo').innerHTML=[0,1,2].map(i=>`<span class="${i<cur.ammo?'full':''}"></span>`).join('')+`<small>โอกาส ${cur.ammo}/${AMMO}</small>`;$('fire').disabled=!!pend||cur.done||cur.ammo<=0}
 function flash(ok,html){const f=$('flash');f.className='flash '+(ok?'ok':'bad');f.innerHTML=html;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{f.hidden=true},7000);showFig()}
 function showFig(){const fg=$('fig'),r=fg.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fg.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
@@ -577,12 +607,12 @@ function fire(ev){
   (m.targets||[]).forEach((t,j)=>{if(!hit[j])why.push(`ยังไม่ผ่านจุดเป้าหมาย ${t[2]}${P(t[0],t[1])}`)});
   const sf=Math.sign(G(1000,1003)),inn=(m.enclose||[]).map(e=>minDist(seg,e[0],e[1])<=TOL||Math.sign(G(e[0],e[1]))!==sf),out=inn.filter(v=>!v).length;
   if(out)why.push(`ต้นกล้าอยู่นอกวงอีก ${out} ต้น`);
-  const cr={};(m.obstacles||[]).forEach(o=>{if(minDist(seg,o[0],o[1])<o[2]){const k=o[3]||'rock';cr[k]=(cr[k]||0)+1}});const ck=Object.keys(cr);if(ck.length)why.push(`กราฟชน${thaiList(ck.map(k=>`${OB[k][0]} ${cr[k]} ${OB[k][1]}`))}`);
+  const cr={};const bump=[];(m.obstacles||[]).forEach(o=>{if(minDist(seg,o[0],o[1])<o[2]){bump.push(o);const k=o[3]||'rock';cr[k]=(cr[k]||0)+1}});const ck=Object.keys(cr);if(ck.length)why.push(`กราฟชน${thaiList(ck.map(k=>`${OB[k][0]} ${cr[k]} ${OB[k][1]}`))}`);
   if(!seg.length)why.push('กราฟอยู่นอกกระดานทั้งหมด');
   if(!why.length&&m.need){const w=m.need(info);if(w)why.push(w)}
   const ok=!why.length,no=AMMO-cur.ammo,stars=ok?4-no:0;
   const tr=tracks(seg,m.targets||[]);
-  cur.shots.push({seg,info,hit,inn,tr,at:(m.targets||[]).map(t=>reach(tr,t)),ms:Math.min(4500,Math.max(2500,160*Math.max(0,...tr.map(k=>k.len))))});
+  cur.shots.push({seg,info,hit,inn,tr,bump:bump.map(o=>({x:o[0],y:o[1],r:o[2],at:enter(tr,o)})),at:(m.targets||[]).map(t=>reach(tr,t)),ms:Math.min(4500,Math.max(2500,160*Math.max(0,...tr.map(k=>k.len))))});
   if(ok){cur.done=true;S.best[m.id]=Math.max(S.best[m.id]||0,stars)}
   S.log.unshift({ts:now(),id:m.id,lv:m.lv,at:cur.at,no,type:m.type,name:m.name,decl,eq:src,ok,msg:ok?`สำเร็จครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:why[0]});S.log=S.log.slice(0,300);save();
   const an=`<p><b>ระบบวิเคราะห์สมการ:</b> ${rich(describe(info))}</p>`;
@@ -590,7 +620,7 @@ function fire(ev){
   if(ok)note('ok',`<p class="rt">สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}</p>${an}<p>ขั้นตรวจสอบ: อธิบายให้เพื่อนอีกทีมฟังว่าค่าแต่ละค่าในสมการมาจากไหน</p>`);
   else note('bad',`<p class="rt">ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง</p><ul>${why.map(w=>`<li>${rich(w)}</li>`).join('')}</ul>${an}${cur.ammo?'':'<p>ใช้โอกาสครบแล้ว กด "เริ่มภารกิจใหม่" และทบทวนขั้นวางแผนก่อนสร้างกราฟ</p>'}`);
   renderAmmo();renderList();if(ok)renderCard();renderLog();renderStats();flash(ok,ok?`สำเร็จในครั้งที่ ${no} ได้ ${'★'.repeat(stars)}`:`ยังไม่สำเร็จ เหลือโอกาส ${cur.ammo} ครั้ง<small>${esc(plain(why[0]))} · แตะเพื่อดูรายละเอียด</small>`);};
-  $('flash').hidden=true;note('','<p><b>กำลังสร้างกราฟ</b> สังเกตว่ากราฟผ่านจุดเป้าหมายครบทุกจุดหรือไม่</p>');renderAmmo();showFig();animate();
+  $('flash').hidden=true;note('','<p><b>กำลังสร้างกราฟ</b> สังเกตว่ากราฟผ่านจุดเป้าหมายครบทุกจุดหรือไม่</p>');renderAmmo();showFig();audio();animate();
 }
 const KEYS=[{t:'x'},{t:'y'},{t:'a²',v:'^2',c:'sq'},{t:'aⁿ',v:'^',c:'sq'},{t:'('},{t:')'},
  {t:'7'},{t:'8'},{t:'9'},{t:'÷',v:'/',c:'op'},{t:'(x−h)²',v:'(x-)^2',c:'tp',k:3},{t:'(y−k)²',v:'(y-)^2',c:'tp',k:3},
@@ -662,7 +692,7 @@ $('chal').addEventListener('change',e=>{S.chal=e.target.value;save()});
 function renderReal(){$('reallist').innerHTML=S.unlocked?[...REQ,...CHAL].map(id=>{const m=M.find(x=>x.id===id);return `<div style="--c:var(--c-${m.type})"><b>${esc(m.name)}</b> <span class="tag">${TN[m.type]}</span><p>${rich(m.real)}</p></div>`}).join(''):'<p style="color:var(--muted)">แสดงเมื่อครูเปิดภารกิจในคาบเรียน</p>'}
 function start(d){
   if(d&&d.S)S=Object.assign(S,d.S);else{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}}
-  renderReal();$('team').value=S.team||'';$('goal').value=S.goal??'';$('chal').value=S.chal||'';readCol();keypad(!S.kpOff);open(S.cur);renderLog();renderStats();tab(S.tab||1);
+  renderReal();renderSnd();$('team').value=S.team||'';$('goal').value=S.goal??'';$('chal').value=S.chal||'';readCol();keypad(!S.kpOff);open(S.cur);renderLog();renderStats();tab(S.tab||1);
   const ro=new ResizeObserver(size);ro.observe($('fig'));
   const mo=new MutationObserver(()=>{readCol();draw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCol();draw()});
@@ -672,6 +702,7 @@ function tryUnlock(){const f=$('ucode'),v=(f.value||'').trim();if(UNLOCK(v)){S.u
 $('mlist').addEventListener('click',e=>{if(e.target.closest('#ubtn')){tryUnlock();return}const b=e.target.closest('.m');if(!b)return;const m=M.find(x=>x.id===b.dataset.id);if(m&&LK(m)){$('umsg').textContent='ภารกิจนี้ครูจะเปิดให้ในคาบเรียน';$('ucode').focus({preventScroll:true});return}open(b.dataset.id)});
 $('mlist').addEventListener('keydown',e=>{if(e.target.id==='ucode'&&e.key==='Enter'){e.preventDefault();tryUnlock()}});
 $('shoot').addEventListener('submit',fire);
+$('snd').addEventListener('click',()=>{S.mute=!S.mute;save();renderSnd();audio();sound('star',0)});
 $('retry').addEventListener('click',()=>open(cur.m.id,true));
 $('reroll').addEventListener('click',()=>open(cur.m.id));
 $('team').addEventListener('input',e=>{S.team=e.target.value.trim();save()});
