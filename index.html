@@ -169,7 +169,8 @@ td.badc{color:var(--bad)}
 .qeq .m2{font:26px/1.5 'Cambria Math','STIX Two Math','Times New Roman',serif}
 .qeq .ans{margin-left:auto;font:600 18px Kanit,sans-serif;color:var(--ok)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{padding:6px 14px;border-radius:99px;font:500 17px Kanit,sans-serif;color:#fff;background:var(--c)}
+#rdy[hidden],#tform[hidden],#tgate[hidden]{display:none}#tform{max-width:300px;background:var(--panel);color:var(--ink)}.tlink{border:0;background:none;color:#fff;opacity:.8;font:500 14px Kanit,sans-serif;text-decoration:underline;padding:10px 4px;min-height:44px;cursor:pointer}
+.chips span{padding:6px 14px;border-radius:99px;font:500 17px Kanit,sans-serif;color:light-dark(#fff,#0a1036);background:var(--c)}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .roles div{padding:10px 12px;border-radius:12px;background:var(--soft)}
 .roles b{display:block;font:600 18px Kanit,sans-serif}
@@ -249,19 +250,21 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   </div>
  </div>
 
- <div class="box"><h3>ตรวจสอบความพร้อม: สมการนี้เป็นภาคตัดกรวยชนิดใด</h3>
+ <div class="box" id="rdy" hidden><h3>ตรวจสอบความพร้อม: สมการนี้เป็นภาคตัดกรวยชนิดใด</h3>
   <div class="chips"><span style="--c:var(--c-circle)">1 วงกลม</span><span style="--c:var(--c-parabola)">2 พาราโบลา</span><span style="--c:var(--c-ellipse)">3 วงรี</span><span style="--c:var(--c-hyperbola)">4 ไฮเพอร์โบลา</span></div>
   <div class="big">
    <div class="qeq"><b>ข้อ 1</b><span class="m2"><span class="fr"><span><i>x</i><sup>2</sup></span><span>25</span></span> + <span class="fr"><span><i>y</i><sup>2</sup></span><span>9</span></span> = 1</span><span class="ans" hidden>3 วงรี (พจน์กำลังสองบวกกัน ตัวส่วนไม่เท่ากัน)</span></div>
    <div class="qeq"><b>ข้อ 2</b><span class="m2">(<i>x</i> + 1)<sup>2</sup> = −6(<i>y</i> − 2)</span><span class="ans" hidden>2 พาราโบลา (มีตัวแปรยกกำลังสองเพียงตัวเดียว)</span></div>
    <div class="qeq"><b>ข้อ 3</b><span class="m2"><span class="fr"><span><i>y</i><sup>2</sup></span><span>4</span></span> − <span class="fr"><span><i>x</i><sup>2</sup></span><span>16</span></span> = 1</span><span class="ans" hidden>4 ไฮเพอร์โบลา (พจน์กำลังสองมีเครื่องหมายต่างกัน)</span></div>
   </div>
-  <button class="btn" type="button" id="showans">แสดงเฉลย</button>
+  <div class="actions"><button class="btn" type="button" id="showans">แสดงเฉลย</button><button class="btn" type="button" id="rhide">ปิดหน้าต่างนี้</button></div>
  </div>
   <div class="box"><h3>ตั้งเป้าหมายของทีม</h3>
    <div class="goal"><label for="goal">ดาวภารกิจบังคับ (เต็ม 15)<input id="goal" type="number" min="0" max="15" inputmode="numeric"></label>
     <label for="chal">ภารกิจท้าทาย<select id="chal"></select></label>
     <button class="go" type="button" data-go="2">เริ่มภารกิจ</button></div></div>
+ <div id="tgate"><button type="button" class="tlink" id="topen" aria-expanded="false">สำหรับครู</button>
+  <form class="unl" id="tform" autocomplete="off" hidden><label for="tcode">รหัสครู</label><input id="tcode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><button class="go" type="submit">เปิด</button><p class="umsg" id="tmsg" role="status" aria-live="polite"></p></form></div>
 </section><div id="t2" class="tab" role="tabpanel" aria-labelledby="tb2" hidden><div id="ws">
 <main class="wrap">
   <nav id="mlist" class="box" aria-label="รายการภารกิจ"></nav>
@@ -768,14 +771,20 @@ function tab(n,focus){n=Math.min(5,Math.max(1,+n||1));S.tab=n;save();
 document.querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)tab(b.dataset.t)});
 document.querySelector('[role=tablist]').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();tab((S.tab+k+4)%5+1,true)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();tab(e.key==='Home'?1:5,true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='demo'){tab(2);open('w1')}else if(g==='ref'){const d=$('defs');if(d.parentNode===$('t4b')){$('t1').prepend(d);return}$('t4b').prepend(d);d.querySelector('[data-k=parabola]').click();d.querySelector('[data-m=ref]').click();d.scrollIntoView({block:'start'})}else tab(g)});
-$('showans').addEventListener('click',()=>{const a=document.querySelectorAll('#t1 .ans'),hide=!a[0].hidden;a.forEach(x=>x.hidden=hide);$('showans').textContent=hide?'แสดงเฉลย':'ซ่อนเฉลย'});
+// คำถามตรวจสอบความพร้อมแสดงเฉพาะเครื่องที่กรอกรหัสครู แยกจากการปลดล็อกภารกิจ
+function showAns(on){document.querySelectorAll('#t1 .ans').forEach(x=>x.hidden=!on);$('showans').textContent=on?'ซ่อนเฉลย':'แสดงเฉลย'}
+function renderReady(){$('rdy').hidden=!S.teach;$('tgate').hidden=!!S.teach;$('tform').hidden=true;$('topen').setAttribute('aria-expanded','false');$('tcode').value='';$('tmsg').textContent='';showAns(false)}
+$('showans').addEventListener('click',()=>showAns(document.querySelector('#t1 .ans').hidden));
+$('topen').addEventListener('click',()=>{const f=$('tform');f.hidden=!f.hidden;$('topen').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)$('tcode').focus()});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const f=$('tcode'),v=f.value.trim();if(UNLOCK(v)){f.blur();S.teach=true;save();renderReady();$('rdy').scrollIntoView({block:'start'})}else{f.value='';f.focus();$('tmsg').textContent=v?'รหัสไม่ถูกต้อง':'กรอกรหัสครูก่อน'}});
+$('rhide').addEventListener('click',()=>{S.teach=false;save();renderReady()});
 $('chal').innerHTML='<option value="">ยังไม่เลือก</option>'+CHAL.map(id=>{const m=M.find(x=>x.id===id);return `<option value="${id}">${esc(m.name)}</option>`}).join('');
 $('goal').addEventListener('input',e=>{const v=e.target.value.trim();S.goal=v===''?'':String(Math.min(15,Math.max(0,Math.round(+v)||0)));save();renderList()});
 $('chal').addEventListener('change',e=>{S.chal=e.target.value;if(CHAL.includes(S.chal)){S.c4=S.chal;delete WS[4];if(wsN===4&&S.unlocked)open(S.chal)}save()});
 function renderReal(){const A=[...REQ,...CHAL],D=A.filter(id=>S.best[id]),k=A.length-D.length;$('reallist').innerHTML=!S.unlocked?'<p style="color:var(--muted)">แสดงเมื่อครูเปิดภารกิจในคาบเรียน</p>':D.map(id=>{const m=M.find(x=>x.id===id);return `<div style="--c:var(--c-${m.type})"><b>${esc(m.name)}</b> <span class="tag">${TN[m.type]}</span><p>${rich(m.real)}</p></div>`}).join('')+(k?`<p style="color:var(--muted)">อีก ${k} ภารกิจจะแสดงเมื่อทำสำเร็จ</p>`:'')}
 function start(d){
   if(d&&d.S)S=Object.assign(S,d.S);else{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}}
-  renderReal();renderSnd();$('team').value=S.team||'';$('goal').value=S.goal??'';$('chal').value=S.chal||'';readCol();keypad(!S.kpOff);open(S.c2||(CHAL.includes(S.cur)?'w1':S.cur));renderLog();renderStats();tab(S.tab||1);
+  renderReal();renderReady();renderSnd();$('team').value=S.team||'';$('goal').value=S.goal??'';$('chal').value=S.chal||'';readCol();keypad(!S.kpOff);open(S.c2||(CHAL.includes(S.cur)?'w1':S.cur));renderLog();renderStats();tab(S.tab||1);
   const ro=new ResizeObserver(size);ro.observe($('fig'));
   const mo=new MutationObserver(()=>{readCol();draw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCol();draw()});
@@ -790,7 +799,7 @@ $('retry').addEventListener('click',()=>open(cur.m.id,true));
 $('reroll').addEventListener('click',()=>open(cur.m.id));
 $('team').addEventListener('input',e=>{S.team=e.target.value.trim();save()});
 $('copy').addEventListener('click',()=>{const t=report(),box=$('repbox');box.value=t;const show=()=>{box.hidden=false;box.focus();box.select()};try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent='คัดลอกรายงานทีม',1800)},show)}catch(e){show()}});
-$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!wipeArm){wipeArm=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง';setTimeout(()=>{wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด'},3000);return}wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด';S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:5,rd:{}};WS={};wsN=2;$('t2').prepend($('ws'));save();$('team').value='';$('goal').value='';$('chal').value='';$('repbox').hidden=true;open('w1');renderReal();renderLog();renderStats()});
+$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!wipeArm){wipeArm=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง';setTimeout(()=>{wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด'},3000);return}wipeArm=0;b.textContent='ล้างข้อมูลทั้งหมด';S={team:'',best:{},log:[],cur:'w1',goal:'',chal:'',tab:5,rd:{}};WS={};wsN=2;$('t2').prepend($('ws'));save();$('team').value='';$('goal').value='';$('chal').value='';$('repbox').hidden=true;open('w1');renderReal();renderReady();renderLog();renderStats()});
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
